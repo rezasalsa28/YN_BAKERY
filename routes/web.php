@@ -3,6 +3,7 @@
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\CashierMenuController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -20,3 +21,17 @@ Route::middleware('auth')->group(function () {
 });
 
 require __DIR__ . '/auth.php';
+
+// Cashier Routes
+Route::middleware('auth')->prefix('cashier')->name('cashier.')->group(function () {
+    Route::get('/menu', [CashierMenuController::class, 'menu'])->name('menu');
+    Route::post('/cart/add', [CashierMenuController::class, 'addToCart'])->name('cart.add');
+    Route::get('/cart', [CashierMenuController::class, 'cart'])->name('cart');
+    Route::post('/cart/update', [CashierMenuController::class, 'updateCart'])->name('cart.update');
+    Route::post('/cart/remove', [CashierMenuController::class, 'removeFromCart'])->name('cart.remove');
+    Route::post('/cart/clear', [CashierMenuController::class, 'clearCart'])->name('cart.clear');
+    Route::post('/cart/checkout', [CashierMenuController::class, 'checkout'])->name('cart.checkout');
+    Route::get('/purchase-history', [CashierMenuController::class, 'purchaseHistory'])->name('purchase-history');
+    Route::get('/orders/{id}', [CashierMenuController::class, 'orderDetail'])->name('orders.detail');
+});
+
