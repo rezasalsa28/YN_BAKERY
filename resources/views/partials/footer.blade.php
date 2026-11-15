@@ -1,4 +1,4 @@
-<footer class="bg-[#684936] text-[#F8F3EA]">
+<footer class="bg-[#93BC56] text-white">
 
     <div class="max-w-7xl mx-auto px-6 lg:px-8 py-12">
 
@@ -6,26 +6,26 @@
 
             {{-- BRAND --}}
             <div>
-                <a href="{{ url('/') }}" class="text-2xl font-bold tracking-tight">
+                <a href="{{ url('/') }}" class="text-2xl font-bold tracking-tight text-white hover:text-[#EEFED7] transition">
                     the little oven.
                 </a>
 
-                <p class="text-sm text-[#E8DCCE] mt-3 leading-relaxed max-w-xs">
+                <p class="text-sm text-[#EEFED7] mt-3 leading-relaxed max-w-xs">
                     A little sweetness in every bite.
                     Made with care, served with love.
                 </p>
 
                 <div class="flex items-center gap-4 mt-5">
 
-                    <a href="#" class="hover:text-[#D9B98C] transition">
+                    <a href="#" class="w-9 h-9 rounded-full bg-[#ABCB78]/50 flex items-center justify-center text-white hover:bg-white hover:text-[#93BC56] transition">
                         <i data-lucide="instagram" class="w-5 h-5"></i>
                     </a>
 
-                    <a href="#" class="hover:text-[#D9B98C] transition">
+                    <a href="#" class="w-9 h-9 rounded-full bg-[#ABCB78]/50 flex items-center justify-center text-white hover:bg-white hover:text-[#93BC56] transition">
                         <i data-lucide="facebook" class="w-5 h-5"></i>
                     </a>
 
-                    <a href="#" class="hover:text-[#D9B98C] transition">
+                    <a href="#" class="w-9 h-9 rounded-full bg-[#ABCB78]/50 flex items-center justify-center text-white hover:bg-white hover:text-[#93BC56] transition">
                         <i data-lucide="message-circle" class="w-5 h-5"></i>
                     </a>
 
@@ -34,11 +34,11 @@
 
             {{-- EXPLORE --}}
             <div>
-                <h3 class="font-semibold text-base mb-4">
+                <h3 class="font-semibold text-base mb-4 text-white">
                     Explore
                 </h3>
 
-                <ul class="space-y-3 text-sm text-[#E8DCCE]">
+                <ul class="space-y-3 text-sm text-[#EEFED7]">
 
                     <li>
                         <a href="{{ url('/') }}" class="hover:text-white transition">
@@ -72,11 +72,11 @@
                 @auth
 
                     @if (auth()->user()->role === 'customer')
-                        <h3 class="font-semibold text-base mb-4">
+                        <h3 class="font-semibold text-base mb-4 text-white">
                             My Account
                         </h3>
 
-                        <ul class="space-y-3 text-sm text-[#E8DCCE]">
+                        <ul class="space-y-3 text-sm text-[#EEFED7]">
                             <li>
                                 <a href="{{ route('profile.edit') }}" class="hover:text-white transition">
                                     My Profile
@@ -96,11 +96,11 @@
                             </li>
                         </ul>
                     @elseif (auth()->user()->role === 'cashier')
-                        <h3 class="font-semibold text-base mb-4">
+                        <h3 class="font-semibold text-base mb-4 text-white">
                             Cashier
                         </h3>
 
-                        <ul class="space-y-3 text-sm text-[#E8DCCE]">
+                        <ul class="space-y-3 text-sm text-[#EEFED7]">
                             <li>
                                 <a href="{{ url('/dashboard') }}" class="hover:text-white transition">
                                     Dashboard
@@ -108,24 +108,29 @@
                             </li>
                         </ul>
                     @elseif (auth()->user()->role === 'owner')
-                        <h3 class="font-semibold text-base mb-4">
+                        <h3 class="font-semibold text-base mb-4 text-white">
                             Management
                         </h3>
 
-                        <ul class="space-y-3 text-sm text-[#E8DCCE]">
+                        <ul class="space-y-3 text-sm text-[#EEFED7]">
                             <li>
                                 <a href="{{ url('/dashboard') }}" class="hover:text-white transition">
                                     Dashboard
                                 </a>
                             </li>
+                            <li>
+                                <a href="{{ Route::has('admin.reports') ? route('admin.reports') : url('/admin/reports') }}" class="hover:text-white transition">
+                                    Reports
+                                </a>
+                            </li>
                         </ul>
                     @endif
                 @else
-                    <h3 class="font-semibold text-base mb-4">
+                    <h3 class="font-semibold text-base mb-4 text-white">
                         Account
                     </h3>
 
-                    <ul class="space-y-3 text-sm text-[#E8DCCE]">
+                    <ul class="space-y-3 text-sm text-[#EEFED7]">
                         <li>
                             <a href="{{ route('login') }}" class="hover:text-white transition">
                                 Login
@@ -146,15 +151,15 @@
 
         {{-- COPYRIGHT --}}
         <div
-            class="border-t border-[#987A60] mt-10 pt-6
+            class="border-t border-[#ABCB78] mt-10 pt-6
                     flex flex-col md:flex-row justify-between
                     items-center gap-3">
 
-            <p class="text-xs text-[#E8DCCE]">
+            <p class="text-xs text-[#EEFED7]">
                 © {{ date('Y') }} The Little Oven. All rights reserved.
             </p>
 
-            <p class="text-xs text-[#E8DCCE]">
+            <p class="text-xs text-[#EEFED7]">
                 Baked with ♡ and a little bit of magic.
             </p>
 

@@ -2,6 +2,18 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+    --sage-bg: #EEFED7;
+    --sage-heading: #93BC56;
+    --sage-sub: #9ABC6B;
+    --sage-accent: #ABCB78;
+    --sage-surface: #FFFFFF;
+}
+
+body {
+    background-color: #EEFED7;
+}
+
 [x-cloak] {
     display: none !important;
 }
