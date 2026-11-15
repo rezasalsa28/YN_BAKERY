@@ -8,13 +8,19 @@
 
     <title>{{ config('app.name', 'Bakery Shop') }}</title>
 
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet" />
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="font-sans antialiased">
+<body class="font-sans antialiased bg-[#EEFED7] min-h-screen flex flex-col text-gray-800 selection:bg-[#ABCB78] selection:text-white">
 
     {{-- NAVBAR --}}
-
     @guest
         @include('partials.navbar-public')
     @else
@@ -39,10 +45,19 @@
     {{-- PAGE CONTENT --}}
     <main class="flex-1">
         @yield('content')
+        {{ $slot ?? '' }}
     </main>
 
     {{-- FOOTER --}}
     @include('partials.footer')
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+        });
+    </script>
 
     @stack('scripts')
 
