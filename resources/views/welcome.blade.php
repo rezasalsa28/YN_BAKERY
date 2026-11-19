@@ -82,7 +82,7 @@
             <div x-data="{ 
                 scroll(direction) {
                     const container = $refs.carousel;
-                    const scrollAmount = 320; // Ukuran lebar card + gap
+                    const scrollAmount = 320;
                     container.scrollBy({ left: direction * scrollAmount, behavior: 'smooth' });
                 }
             }" class="relative px-2 md:px-8">
@@ -97,7 +97,6 @@
                 {{-- Daftar Card Produk (Bisa Digeser Horizontal) --}}
                 <div x-ref="carousel" class="flex overflow-x-auto space-x-6 pb-6 pt-2 scroll-smooth no-scrollbar snap-x snap-mandatory">
                     @php
-                        // Jika $products belum dikirim dari controller, gunakan data dummy agar halaman tidak error yaw
                         $displayProducts = isset($products) && count($products) > 0 ? $products : [
                             (object)['name' => 'Bread & Toast', 'price' => 25000, 'image' => null, 'description' => 'Explore our handcrafted, melt-in-your-mouth selections.'],
                             (object)['name' => 'Cakes & Pastries', 'price' => 45000, 'image' => null, 'description' => 'Explore our handcrafted, melt-in-your-mouth selections.'],
