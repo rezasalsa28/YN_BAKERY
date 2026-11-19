@@ -60,7 +60,7 @@
     </section>
 
 
-    {{-- SHOP SECTION --}}
+    {{-- SHOP SECTION (DENGAN CAROUSEL GESER KE SAMPING) --}}
     <section id="shop" class="py-24 bg-[#EEFED7]">
         <div class="max-w-7xl mx-auto px-6 lg:px-8">
 
@@ -74,36 +74,84 @@
                 </h2>
 
                 <p class="text-gray-600 mt-3">
-                    Discover something delicious for your day.
+                    Discover something delicious for your day. Geser ke samping untuk melihat pilihan lainnya.
                 </p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {{-- Container Carousel dengan Alpine.js --}}
+            <div x-data="{ 
+                scroll(direction) {
+                    const container = $refs.carousel;
+                    const scrollAmount = 320;
+                    container.scrollBy({ left: direction * scrollAmount, behavior: 'smooth' });
+                }
+            }" class="relative px-2 md:px-8">
 
-                @foreach (['Bread & Toast', 'Cakes & Pastries', 'Cookies & Treats'] as $category)
-                    <div class="bg-white rounded-2xl p-8 text-center border border-[#ABCB78]/30 shadow-sm hover:shadow-lg hover:border-[#ABCB78] transition transform hover:-translate-y-1">
+                {{-- Tombol Panah Kiri --}}
+                <button @click="scroll(-1)" class="absolute -left-2 md:left-0 top-1/2 -translate-y-1/2 z-10 bg-white border border-[#ABCB78]/40 p-3 rounded-full shadow-md text-[#93BC56] hover:bg-[#EEFED7] focus:outline-none hidden md:flex items-center justify-center transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path>
+                    </svg>
+                </button>
 
-                        <div class="h-40 bg-[#EEFED7]/60 rounded-xl mb-6 flex flex-col items-center justify-center border border-[#ABCB78]/20">
-                            <i data-lucide="cake" class="w-10 h-10 text-[#93BC56] mb-2"></i>
-                            <span class="text-[#9ABC6B] text-xs font-semibold tracking-wider uppercase">
-                                Fresh Daily
-                            </span>
+                {{-- Daftar Card Produk (Bisa Digeser Horizontal) --}}
+                <div x-ref="carousel" class="flex overflow-x-auto space-x-6 pb-6 pt-2 scroll-smooth no-scrollbar snap-x snap-mandatory">
+                    @php
+                        $displayProducts = isset($products) && count($products) > 0 ? $products : [
+                            (object)['name' => 'Bread & Toast', 'price' => 25000, 'image' => null, 'description' => 'Explore our handcrafted, melt-in-your-mouth selections.'],
+                            (object)['name' => 'Cakes & Pastries', 'price' => 45000, 'image' => null, 'description' => 'Explore our handcrafted, melt-in-your-mouth selections.'],
+                            (object)['name' => 'Cookies & Treats', 'price' => 30000, 'image' => null, 'description' => 'Explore our handcrafted, melt-in-your-mouth selections.'],
+                            (object)['name' => 'Choco Croissant', 'price' => 22000, 'image' => null, 'description' => 'Freshly baked chocolate croissant with crispy layers.'],
+                            (object)['name' => 'Cheese Soft Bun', 'price' => 18000, 'image' => null, 'description' => 'Fluffy bread filled with melted creamy cheese.'],
+                        ];
+                    @endphp
+
+                    @foreach ($displayProducts as $product)
+                        <div class="min-w-[280px] max-w-[280px] bg-white rounded-2xl p-6 text-center border border-[#ABCB78]/30 shadow-sm hover:shadow-lg hover:border-[#ABCB78] transition transform hover:-translate-y-1 flex-shrink-0 snap-start flex flex-col justify-between">
+
+                            <div>
+                                <div class="h-40 bg-[#EEFED7]/60 rounded-xl mb-6 flex flex-col items-center justify-center border border-[#ABCB78]/20 overflow-hidden relative">
+                                    @if(isset($product->image) && $product->image)
+                                        <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}" class="w-full h-full object-cover">
+                                    @else
+                                        <i data-lucide="cake" class="w-10 h-10 text-[#93BC56] mb-2"></i>
+                                        <span class="text-[#9ABC6B] text-xs font-semibold tracking-wider uppercase">
+                                            Fresh Daily
+                                        </span>
+                                    @endif
+                                </div>
+
+                                <h3 class="text-xl font-bold text-[#93BC56]">
+                                    {{ $product->name }}
+                                </h3>
+
+                                <p class="text-amber-600 font-bold mt-1 text-base">
+                                    @if(isset($product->price))
+                                        Rp {{ number_format($product->price, 0, ',', '.') }}
+                                    @endif
+                                </p>
+
+                                <p class="text-sm text-gray-600 mt-2">
+                                    {{ $product->description ?? 'Explore our handcrafted, melt-in-your-mouth selections.' }}
+                                </p>
+                            </div>
+
+                            <div class="mt-6">
+                                <a href="#contact" class="w-full block py-2.5 px-4 rounded-xl bg-[#ABCB78] text-white text-sm font-semibold hover:bg-[#93BC56] transition shadow-sm">
+                                    Pesan Sekarang
+                                </a>
+                            </div>
+
                         </div>
+                    @endforeach
+                </div>
 
-                        <h3 class="text-xl font-bold text-[#93BC56]">
-                            {{ $category }}
-                        </h3>
-
-                        <p class="text-sm text-gray-600 mt-2">
-                            Explore our handcrafted, melt-in-your-mouth selections.
-                        </p>
-
-                        <button class="mt-5 text-sm font-semibold text-[#93BC56] hover:text-[#ABCB78] inline-flex items-center gap-1">
-                            Browse Collection &rarr;
-                        </button>
-
-                    </div>
-                @endforeach
+                {{-- Tombol Panah Kanan --}}
+                <button @click="scroll(1)" class="absolute -right-2 md:right-0 top-1/2 -translate-y-1/2 z-10 bg-white border border-[#ABCB78]/40 p-3 rounded-full shadow-md text-[#93BC56] hover:bg-[#EEFED7] focus:outline-none hidden md:flex items-center justify-center transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                </button>
 
             </div>
 
