@@ -14,21 +14,23 @@
             {{-- DESKTOP NAVIGATION --}}
             <div class="hidden md:flex items-center gap-8">
 
-                <a href="{{ url('/') }}" class="text-sm font-semibold text-black hover:text-[#93BC56] transition">
+                <a href="{{ url('/') }}"
+                    class="text-base font-semibold text-black hover:text-[#93BC56] transition">
                     Home
                 </a>
 
-                <a href="{{ url('/products') }}"
-                    class="text-sm font-semibold text-black hover:text-[#93BC56] transition">
+                <a href="{{ url('/#shop') }}"
+                    class="text-base font-semibold text-black hover:text-[#93BC56] transition">
                     Our Menu
                 </a>
 
-                <a href="{{ url('/#about') }}" class="text-sm font-semibold text-black hover:text-[#93BC56] transition">
+                <a href="{{ url('/#about') }}"
+                    class="text-base font-semibold text-black hover:text-[#93BC56] transition">
                     About Us
                 </a>
 
                 <a href="{{ url('/#outlet') }}"
-                    class="text-sm font-semibold text-black hover:text-[#93BC56] transition">
+                    class="text-base font-semibold text-black hover:text-[#93BC56] transition">
                     Our Outlet
                 </a>
 
@@ -72,7 +74,7 @@
     {{-- MOBILE MENU --}}
     <div x-show="open" x-transition x-cloak class="md:hidden bg-[#EEFED7] border-t border-[#ABCB78]/50 px-6 py-6">
 
-        <div class="flex flex-col gap-5 text-sm font-semibold text-black">
+        <div class="flex flex-col gap-5 text-base font-semibold text-black">
 
             <a href="{{ url('/') }}" @click="open = false" class="hover:text-[#93BC56] transition">
                 Home
