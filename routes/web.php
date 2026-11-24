@@ -4,6 +4,7 @@ use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\CashierMenuController;
+use App\Http\Controllers\AdminProductController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -17,6 +18,10 @@ Route::middleware('auth')->group(function () {
     // Admin Reports & Analytics
     Route::get('/admin/reports', [DashboardController::class, 'reports'])->name('admin.reports');
     Route::get('/admin/reports/export', [DashboardController::class, 'exportReports'])->name('admin.reports.export');
+
+    // Admin Products Management (CRUD)
+    Route::resource('admin/products', AdminProductController::class)->names('admin.products');
+    Route::patch('/admin/products/{product}/toggle-status', [AdminProductController::class, 'toggleStatus'])->name('admin.products.toggle-status');
 
     // Profile Management
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -38,4 +43,3 @@ Route::middleware('auth')->prefix('cashier')->name('cashier.')->group(function (
     Route::get('/purchase-history', [CashierMenuController::class, 'purchaseHistory'])->name('purchase-history');
     Route::get('/orders/{id}', [CashierMenuController::class, 'orderDetail'])->name('orders.detail');
 });
-

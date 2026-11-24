@@ -6,13 +6,12 @@
 
             {{-- BRAND --}}
             <div>
-                <a href="{{ url('/') }}" class="text-2xl font-bold tracking-tight text-white hover:text-[#EEFED7] transition">
-                    the little oven.
+                <a href="{{ url('/') }}" class="text-2xl font-serif font-black tracking-tight text-white hover:text-[#EEFED7] transition">
+                    Roemah Roti.
                 </a>
 
                 <p class="text-sm text-[#EEFED7] mt-3 leading-relaxed max-w-xs">
-                    A little sweetness in every bite.
-                    Made with care, served with love.
+                    Freshly baked goods, made with love and traditional warmth for your happy moments.
                 </p>
 
                 <div class="flex items-center gap-4 mt-5">
@@ -119,8 +118,13 @@
                                 </a>
                             </li>
                             <li>
+                                <a href="{{ route('admin.products.index') }}" class="hover:text-white transition">
+                                    Manajemen Produk
+                                </a>
+                            </li>
+                            <li>
                                 <a href="{{ Route::has('admin.reports') ? route('admin.reports') : url('/admin/reports') }}" class="hover:text-white transition">
-                                    Reports
+                                    Laporan Penjualan
                                 </a>
                             </li>
                         </ul>
@@ -156,7 +160,7 @@
                     items-center gap-3">
 
             <p class="text-xs text-[#EEFED7]">
-                © {{ date('Y') }} The Little Oven. All rights reserved.
+                © {{ date('Y') }} Roemah Roti. All rights reserved.
             </p>
 
             <p class="text-xs text-[#EEFED7]">
