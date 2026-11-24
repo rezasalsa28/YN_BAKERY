@@ -41,7 +41,7 @@
                             and make an ordinary day feel a little more special.
                         </p>
 
-                        <a href="{{ url('/products') }}"
+                        <a href="{{ url('/product') }}"
                             class="group inline-flex items-center gap-5 mt-9 px-7 py-4 bg-[#EEFED7] text-black text-sm font-bold tracking-wide rounded-full hover:bg-[#ABCB78] transition-all duration-300">
                             EXPLORE OUR PRODUCTS
                             <span class="text-xl group-hover:translate-x-1 transition-transform">→</span>
@@ -87,7 +87,7 @@
                             let our handcrafted cakes be part of your sweetest memories.
                         </p>
 
-                        <a href="{{ url('/products') }}"
+                        <a href="{{ url('/product') }}"
                             class="group inline-flex items-center gap-5 mt-9 px-7 py-4 bg-[#EEFED7] text-black text-sm font-bold tracking-wide rounded-full hover:bg-[#ABCB78] transition-all duration-300">
                             DISCOVER OUR CAKES
                             <span class="text-xl group-hover:translate-x-1 transition-transform">→</span>
@@ -133,7 +133,7 @@
                             Made with care, ready to bring a little joy to your day.
                         </p>
 
-                        <a href="{{ url('/products') }}"
+                        <a href="{{ url('/product') }}"
                             class="group inline-flex items-center gap-5 mt-9 px-7 py-4 bg-[#EEFED7] text-black text-sm font-bold tracking-wide rounded-full hover:bg-[#ABCB78] transition-all duration-300">
                             FIND YOUR FAVORITE
                             <span class="text-xl group-hover:translate-x-1 transition-transform">→</span>
@@ -302,7 +302,7 @@
                         discover the things that make our bakery special.
                     </p>
 
-                    <a href="{{ url('/products') }}"
+                    <a href="{{ url('/product') }}"
                         class="inline-flex items-center gap-3 mt-5 text-sm font-bold text-black border-b border-[#ABCB78] pb-2 hover:gap-5 transition-all">
                         EXPLORE ALL PRODUCTS
                         <span>→</span>
@@ -318,11 +318,11 @@
                 {{-- MAIN FEATURED PRODUCT --}}
                 <div class="md:col-span-7 group">
 
-                    <a href="{{ url('/products') }}" class="block">
+                    <a href="{{ url('/product') }}" class="block">
 
                         <div class="relative h-[400px] md:h-[570px] bg-[#EEFED7] overflow-hidden">
 
-                            <img src="{{ asset('images/products/bread.jpg') }}" alt="Freshly Baked Bread"
+                            <img src="{{ asset('images/product/bread.jpg') }}" alt="Freshly Baked Bread"
                                 class="w-full h-full object-cover group-hover:scale-105 transition duration-700"
                                 onerror="this.style.display='none'">
 
@@ -367,11 +367,11 @@
                 <div class="md:col-span-5 flex flex-col gap-10">
 
                     {{-- CAKE --}}
-                    <a href="{{ url('/products') }}" class="group block">
+                    <a href="{{ url('/product') }}" class="group block">
 
                         <div class="relative h-[270px] md:h-[350px] bg-[#EEFED7] overflow-hidden">
 
-                            <img src="{{ asset('images/products/cake.jpg') }}" alt="Sweet Little Cakes"
+                            <img src="{{ asset('images/product/cake.jpg') }}" alt="Sweet Little Cakes"
                                 class="w-full h-full object-cover group-hover:scale-105 transition duration-700"
                                 onerror="this.style.display='none'">
 
@@ -404,11 +404,11 @@
 
 
                     {{-- COOKIES --}}
-                    <a href="{{ url('/products') }}" class="group block">
+                    <a href="{{ url('/product') }}" class="group block">
 
                         <div class="relative h-[270px] md:h-[350px] bg-[#EEFED7] overflow-hidden">
 
-                            <img src="{{ asset('images/products/cookies.jpg') }}" alt="Homemade Cookies"
+                            <img src="{{ asset('images/product/cookies.jpg') }}" alt="Homemade Cookies"
                                 class="w-full h-full object-cover group-hover:scale-105 transition duration-700"
                                 onerror="this.style.display='none'">
 
@@ -734,7 +734,7 @@
                 We can't wait to bake something wonderful for you.
             </p>
 
-            <a href="{{ url('/products') }}"
+            <a href="{{ url('/product') }}"
                 class="inline-flex items-center gap-4 mt-9 px-9 py-4 bg-[#93BC56] text-black text-sm font-bold hover:bg-[#ABCB78] transition">
                 FIND YOUR FAVORITE
                 <span>→</span>

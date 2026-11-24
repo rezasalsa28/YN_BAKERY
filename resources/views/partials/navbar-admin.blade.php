@@ -2,13 +2,10 @@
     <div class="max-w-7xl mx-auto px-6 lg:px-8">
         <div class="flex justify-between items-center h-20">
 
-            <a href="{{ route('dashboard') }}" class="flex flex-col group">
-                <span class="text-2xl font-bold tracking-tight text-[#93BC56] group-hover:text-[#ABCB78] transition">
-                    the little oven.
-                </span>
-                <span class="text-[10px] tracking-[2px] text-[#9ABC6B] font-semibold">
-                    ADMIN PANEL
-                </span>
+            {{-- LOGO --}}
+            <a href="{{ url('/') }}" class="flex items-center group">
+                <img src="{{ asset('images/logoyn.png') }}" alt="The Little Oven"
+                    class="h-6 md:h-8 w-auto object-contain transition-transform duration-300 group-hover:scale-105">
             </a>
 
             <div class="hidden md:flex items-center gap-8">
@@ -29,7 +26,8 @@
             </div>
 
             <div class="flex items-center gap-4">
-                <span class="text-sm font-semibold text-[#93BC56] bg-white/70 px-3.5 py-1.5 rounded-full border border-[#ABCB78]/40">
+                <span
+                    class="text-sm font-semibold text-[#93BC56] bg-white/70 px-3.5 py-1.5 rounded-full border border-[#ABCB78]/40">
                     {{ auth()->user()->name }}
                 </span>
 
