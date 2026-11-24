@@ -4,22 +4,20 @@
         <div class="flex justify-between items-center h-20">
 
             {{-- LOGO --}}
-            <a href="{{ url('/') }}" class="flex flex-col group">
-                <span class="text-2xl font-bold tracking-tight text-[#93BC56] group-hover:text-[#ABCB78] transition">
-                    the little oven.
-                </span>
-                <span class="text-[10px] tracking-[2px] text-[#9ABC6B] font-semibold">
-                    FRESHLY BAKED, LOVINGLY MADE
-                </span>
+            <a href="{{ url('/') }}" class="flex items-center group">
+                <img src="{{ asset('images/logoyn.png') }}" alt="The Little Oven"
+                    class="h-6 md:h-8 w-auto object-contain transition-transform duration-300 group-hover:scale-105">
             </a>
 
             {{-- NAVIGATION --}}
             <div class="hidden md:flex items-center gap-8">
-                <a href="{{ url('/') }}" class="text-sm font-medium text-[#93BC56] hover:text-[#ABCB78] transition">
+                <a href="{{ url('/') }}"
+                    class="text-sm font-medium text-[#93BC56] hover:text-[#ABCB78] transition">
                     Home
                 </a>
 
-                <a href="{{ url('/#shop') }}" class="text-sm font-medium text-[#93BC56] hover:text-[#ABCB78] transition">
+                <a href="{{ url('/#shop') }}"
+                    class="text-sm font-medium text-[#93BC56] hover:text-[#ABCB78] transition">
                     Shop
                 </a>
 
@@ -32,7 +30,9 @@
             <div class="hidden md:flex items-center gap-5">
 
                 {{-- CART --}}
-                <a href="#cart" class="text-[#93BC56] hover:text-[#ABCB78] transition p-2 rounded-full hover:bg-white/60" title="Shopping Cart">
+                <a href="#cart"
+                    class="text-[#93BC56] hover:text-[#ABCB78] transition p-2 rounded-full hover:bg-white/60"
+                    title="Shopping Cart">
                     <i data-lucide="shopping-bag" class="w-5 h-5"></i>
                 </a>
 
