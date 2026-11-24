@@ -8,9 +8,8 @@
         <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-8 gap-4">
             <div>
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/90 border border-[#ABCB78]/40 text-[#486622] text-xs font-semibold mb-2 shadow-xs">
-                    <img src="{{ asset('images/logoyn.png') }}" alt="Roemah Roti" class="h-4 w-auto object-contain" onerror="this.style.display='none'">
                     <span class="w-1.5 h-1.5 rounded-full bg-[#93BC56] animate-pulse"></span>
-                    <span>Roemah Roti &bull; Admin Live Dashboard</span>
+                    <span>Roemah Roti</span>
                 </div>
 
                 <h1 class="text-3xl md:text-4xl font-extrabold text-[#486622] tracking-tight">
