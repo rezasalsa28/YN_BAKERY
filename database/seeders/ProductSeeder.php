@@ -21,12 +21,12 @@ class ProductSeeder extends Seeder
         $products = [
 
             // =========================
-            // BREAD
+            // ROTI JADOEL
             // =========================
 
             [
                 'name' => 'Berry Custard Bun',
-                'category' => 'Bread',
+                'category' => 'Roti Jadoel',
                 'description' => 'Roti lembut dengan isian custard yang creamy. Dilengkapi topping buah beri yang memberikan perpaduan rasa manis dan sedikit asam. Cocok dinikmati sebagai camilan di waktu santai.',
                 'price' => 18000,
                 'stock' => 25,
@@ -34,23 +34,23 @@ class ProductSeeder extends Seeder
             ],
             [
                 'name' => 'Butter Cheese Bread',
-                'category' => 'Bread',
+                'category' => 'Roti Jadoel',
                 'description' => 'Roti lembut dengan perpaduan mentega dan keju yang gurih. Memiliki tekstur empuk dengan rasa yang nikmat di setiap gigitan. Pilihan sederhana untuk menemani sarapan maupun waktu santai.',
-                'price' => 15000,
+                'price' => 9000,
                 'stock' => 20,
                 'image' => 'images/products/butter cheese.png',
             ],
             [
                 'name' => 'Cheese Bolognese Bread',
-                'category' => 'Bread',
+                'category' => 'Roti Jadoel',
                 'description' => 'Roti dengan isian saus bolognese yang kaya rasa. Dipadukan dengan keju untuk memberikan cita rasa gurih dan creamy. Cocok bagi kamu yang menyukai camilan bercita rasa savory.',
-                'price' => 18000,
+                'price' => 9000,
                 'stock' => 20,
                 'image' => 'images/products/cheese bolognese.png',
             ],
             [
                 'name' => 'Chocolate Bread',
-                'category' => 'Bread',
+                'category' => 'Roti Jadoel',
                 'description' => 'Roti lembut dengan cita rasa cokelat yang nikmat. Memiliki perpaduan tekstur empuk dan rasa manis yang pas. Cocok dinikmati bersama susu atau minuman favoritmu.',
                 'price' => 16000,
                 'stock' => 25,
@@ -58,47 +58,52 @@ class ProductSeeder extends Seeder
             ],
             [
                 'name' => 'Chocolate Swirl Bun',
-                'category' => 'Bread',
+                'category' => 'Roti Jadoel',
                 'description' => 'Roti empuk dengan motif cokelat yang melingkar cantik. Perpaduan rasa roti dan cokelat memberikan sensasi manis di setiap gigitan. Pilihan tepat untuk pencinta roti manis.',
                 'price' => 17000,
                 'stock' => 20,
                 'image' => 'images/products/Chocolate Swirl Bun in Pastel Bakery Setting.png',
             ],
             [
-                'name' => 'Cranberry Cream Cheese Bread',
-                'category' => 'Bread',
-                'description' => 'Roti lembut dengan perpaduan cranberry dan cream cheese. Rasa buah yang sedikit asam berpadu dengan keju yang creamy. Menghasilkan kombinasi rasa yang seimbang dan lezat.',
-                'price' => 18000,
-                'stock' => 20,
-                'image' => 'images/products/cranberry cream cheese.png',
-            ],
-            [
                 'name' => 'Glazed Raisin Bun',
-                'category' => 'Bread',
+                'category' => 'Roti Jadoel',
                 'description' => 'Roti manis dengan tambahan kismis yang memberikan rasa khas. Bagian atasnya dilengkapi lapisan glaze yang menambah cita rasa manis. Cocok sebagai teman sarapan atau camilan sore.',
                 'price' => 15000,
                 'stock' => 20,
                 'image' => 'images/products/Glazed Raisin Bun in Clear Wrapping.png',
             ],
             [
+                'name' => 'Chocolate Display Bread',
+                'category' => 'Roti Jadoel',
+                'description' => 'Roti cokelat dengan tampilan menarik dan menggugah selera. Menghadirkan cita rasa manis yang cocok untuk pencinta olahan cokelat. Nikmati sebagai camilan bersama keluarga atau teman.',
+                'price' => 16000,
+                'stock' => 20,
+                'image' => 'images/products/Roemah Roti Chocolate Bread Display.png',
+            ],
+
+            // =========================
+            // ROTI LILIT
+            // =========================
+
+            [
+                'name' => 'Cranberry Cream Cheese Bread',
+                'category' => 'Roti Lilit',
+                'description' => 'Roti lembut dengan perpaduan cranberry dan cream cheese. Rasa buah yang sedikit asam berpadu dengan keju yang creamy. Menghasilkan kombinasi rasa yang seimbang dan lezat.',
+                'price' => 15000,
+                'stock' => 20,
+                'image' => 'images/products/cranberry cream cheese.png',
+            ],
+            [
                 'name' => 'Chocolate Braided Bun',
-                'category' => 'Bread',
+                'category' => 'Roti Lilit',
                 'description' => 'Roti berbentuk kepang dengan cita rasa cokelat yang menggugah selera. Memiliki tekstur roti yang lembut dengan tampilan yang menarik. Cocok dinikmati sebagai camilan manis kapan saja.',
                 'price' => 17000,
                 'stock' => 20,
                 'image' => 'images/products/Rich Chocolate Braided Bun in Wrap.png',
             ],
             [
-                'name' => 'Chocolate Display Bread',
-                'category' => 'Bread',
-                'description' => 'Roti cokelat dengan tampilan menarik dan menggugah selera. Menghadirkan cita rasa manis yang cocok untuk pencinta olahan cokelat. Nikmati sebagai camilan bersama keluarga atau teman.',
-                'price' => 16000,
-                'stock' => 20,
-                'image' => 'images/products/Roemah Roti Chocolate Bread Display.png',
-            ],
-            [
                 'name' => 'Green Swirl Bun',
-                'category' => 'Bread',
+                'category' => 'Roti Lilit',
                 'description' => 'Roti dengan motif swirl berwarna hijau yang unik. Memiliki tekstur lembut dan tampilan yang menarik. Pilihan camilan yang cocok untuk menemani waktu santai.',
                 'price' => 17000,
                 'stock' => 20,
@@ -106,7 +111,7 @@ class ProductSeeder extends Seeder
             ],
             [
                 'name' => 'Herb Cheese Bread Roll',
-                'category' => 'Bread',
+                'category' => 'Roti Lilit',
                 'description' => 'Roti gulung dengan perpaduan keju dan sentuhan herbs. Memiliki cita rasa gurih dengan aroma yang khas. Cocok untuk kamu yang menyukai roti dengan rasa savory.',
                 'price' => 17000,
                 'stock' => 20,
@@ -143,12 +148,12 @@ class ProductSeeder extends Seeder
             ],
 
             // =========================
-            // DRINKS
+            // COFFEE
             // =========================
 
             [
                 'name' => 'Caramel Iced Coffee',
-                'category' => 'Drinks',
+                'category' => 'Coffee',
                 'description' => 'Kopi dingin dengan sentuhan rasa karamel yang manis. Dilengkapi lapisan foam creamy di bagian atas. Pilihan menyegarkan untuk menemani aktivitas harianmu.',
                 'price' => 22000,
                 'stock' => 30,
@@ -156,55 +161,60 @@ class ProductSeeder extends Seeder
             ],
             [
                 'name' => 'Coconut Latte',
-                'category' => 'Drinks',
+                'category' => 'Coffee',
                 'description' => 'Perpaduan latte dengan sentuhan rasa kelapa yang khas. Menghadirkan cita rasa creamy dengan aroma kelapa yang menyegarkan. Cocok dinikmati dalam keadaan dingin.',
-                'price' => 23000,
+                'price' => 15000,
                 'stock' => 30,
                 'image' => 'images/products/Coconut Latte with Fresh Coconut Accents.png',
             ],
             [
                 'name' => 'Condensed Milk Iced Latte',
-                'category' => 'Drinks',
+                'category' => 'Coffee',
                 'description' => 'Latte dingin dengan tambahan susu kental manis. Menghasilkan perpaduan rasa kopi dan susu yang lembut. Pilihan tepat untuk pencinta minuman kopi bercita rasa manis.',
                 'price' => 20000,
                 'stock' => 30,
                 'image' => 'images/products/Condensation-Kissed Iced Latte.png',
             ],
+
+            // =========================
+            // NON COFFEE
+            // =========================
+
             [
                 'name' => 'Iced Apple Tea',
-                'category' => 'Drinks',
+                'category' => 'Non Coffee',
                 'description' => 'Teh dingin dengan sentuhan rasa apel yang menyegarkan. Perpaduan teh dan buah menghasilkan rasa yang ringan. Cocok dinikmati saat cuaca panas.',
-                'price' => 18000,
+                'price' => 13000,
                 'stock' => 25,
                 'image' => 'images/products/Iced Apple Tea with Fresh Apples.png',
             ],
             [
                 'name' => 'Iced Matcha Latte',
-                'category' => 'Drinks',
+                'category' => 'Non Coffee',
                 'description' => 'Minuman matcha dingin dengan perpaduan susu yang creamy. Memiliki cita rasa khas matcha yang lembut dan sedikit earthy. Cocok untuk pencinta minuman berbahan teh hijau.',
-                'price' => 23000,
+                'price' => 15000,
                 'stock' => 25,
                 'image' => 'images/products/Iced Matcha Latte with Matcha Powder.png',
             ],
             [
                 'name' => 'Lychee Iced Tea',
-                'category' => 'Drinks',
+                'category' => 'Non Coffee',
                 'description' => 'Teh dingin dengan sentuhan rasa leci yang manis dan segar. Perpaduan teh dan buah menghasilkan rasa yang ringan. Cocok menjadi pilihan minuman saat cuaca panas.',
-                'price' => 18000,
+                'price' => 13000,
                 'stock' => 25,
                 'image' => 'images/products/Lychee Iced Tea Still Life.png',
             ],
             [
                 'name' => 'Refreshing Lemon Iced Tea',
-                'category' => 'Drinks',
+                'category' => 'Non Coffee',
                 'description' => 'Teh dingin dengan perpaduan rasa lemon yang menyegarkan. Sentuhan rasa asam dan manis memberikan sensasi ringan. Cocok dinikmati kapan saja.',
-                'price' => 18000,
+                'price' => 13000,
                 'stock' => 25,
                 'image' => 'images/products/Refreshing Lemon Iced Tea Delight.png',
             ],
             [
                 'name' => 'Refreshing Mango Iced Drink',
-                'category' => 'Drinks',
+                'category' => 'Non Coffee',
                 'description' => 'Minuman dingin dengan cita rasa mangga yang manis dan segar. Memiliki rasa buah yang ringan dan menyenangkan. Pilihan tepat untuk melepas dahaga.',
                 'price' => 20000,
                 'stock' => 25,
@@ -212,12 +222,13 @@ class ProductSeeder extends Seeder
             ],
             [
                 'name' => 'Thai Iced Tea',
-                'category' => 'Drinks',
+                'category' => 'Non Coffee',
                 'description' => 'Teh khas Thailand yang disajikan dalam keadaan dingin. Dipadukan dengan susu untuk menghasilkan rasa manis dan creamy. Cocok bagi kamu yang menyukai minuman teh dengan cita rasa khas.',
-                'price' => 20000,
+                'price' => 13000,
                 'stock' => 25,
                 'image' => 'images/products/Thai Iced Tea Product Display.png',
             ],
+
         ];
 
         foreach ($products as $product) {

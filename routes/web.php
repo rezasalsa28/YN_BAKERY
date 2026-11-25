@@ -5,10 +5,19 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\CashierMenuController;
 use App\Http\Controllers\ProductController;
+use App\Models\Product;
+
 
 
 Route::get('/', function () {
-    return view('welcome');
+    $featuredProducts = Product::with('category')
+        ->where('is_available', true)
+        ->whereNotNull('image')
+        ->orderByDesc('id')
+        ->take(3)
+        ->get();
+
+    return view('welcome', compact('featuredProducts'));
 });
 
 Route::get('/dashboard', [DashboardController::class, 'index'])

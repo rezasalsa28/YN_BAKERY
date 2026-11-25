@@ -1,4 +1,4 @@
-<nav x-data="{ open: false }" class="bg-[#EEFED7] border-b border-[#ABCB78]/50 relative z-50">
+<nav x-data="{ open: false }" class="bg-[#EEFED7] border-b border-[#ABCB78]/50 relative z-50 sticky top-0">
 
     <div class="max-w-7xl mx-auto px-6 lg:px-8">
 

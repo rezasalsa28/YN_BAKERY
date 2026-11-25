@@ -11,11 +11,12 @@ class CategorySeeder extends Seeder
     public function run(): void
     {
         $categories = [
-            'Bread',
+            'Toast',
             'Pastry',
-            'Cakes',
-            'Cookies',
-            'Drinks',
+            'Coffee',
+            'Non Coffee',
+            'Roti Jadoel',
+            'Roti Lilit',
         ];
 
         foreach ($categories as $category) {
