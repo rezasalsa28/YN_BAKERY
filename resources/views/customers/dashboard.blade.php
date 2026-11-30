@@ -2,7 +2,6 @@
 
 @section('content')
     <div class="min-h-screen bg-[#fdfefb]">
-
         {{-- PROMO SECTION (Paling Atas) --}}
         <div class="bg-[#26351D] text-white py-4 px-6 border-b border-[#ABCB78]/40">
             <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
@@ -20,6 +19,7 @@
                 </a>
             </div>
         </div>
+
 
         {{-- HERO / WELCOME --}}
         <section class="py-14 lg:py-20">
@@ -44,13 +44,17 @@
                         </p>
 
                         <div class="mt-8 flex flex-wrap gap-3">
+
                             <a href="{{ route('product') }}"
+                            <a href="{{ url('/#shop') }}"
                                 class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#667C68] text-[#fdfefb] font-semibold hover:opacity-90 transition">
                                 <i data-lucide="shopping-bag" class="w-4 h-4"></i>
                                 Explore Our Menu
                             </a>
 
                             <a href="{{ route('customer.profile.index') }}"
+
+                            <a href="{{ route('profile.edit') }}"
                                 class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full border border-[#667C68] text-[#667C68] font-semibold hover:bg-[#667C68] hover:text-[#fdfefb] transition">
                                 <i data-lucide="user-round" class="w-4 h-4"></i>
                                 My Profile
@@ -109,6 +113,7 @@
 
                     {{-- Browse Menu --}}
                     <a href="{{ route('product') }}"
+                    <a href="{{ url('/#shop') }}"
                         class="group p-6 rounded-2xl border border-[#D8B982] hover:border-[#667C68] hover:shadow-md transition">
 
                         <div class="w-12 h-12 rounded-xl bg-[#667C68] text-[#fdfefb] flex items-center justify-center">
@@ -132,6 +137,7 @@
 
                     {{-- My Orders --}}
                     <a href="{{ route('customer.orders.index') }}"
+                    <a href="#"
                         class="group p-6 rounded-2xl border border-[#D8B982] hover:border-[#C47B62] hover:shadow-md transition">
 
                         <div class="w-12 h-12 rounded-xl bg-[#C47B62] text-[#fdfefb] flex items-center justify-center">
@@ -155,6 +161,7 @@
 
                     {{-- My Account --}}
                     <a href="{{ route('customer.profile.index') }}"
+                    <a href="{{ route('profile.edit') }}"
                         class="group p-6 rounded-2xl border border-[#D8B982] hover:border-[#667C68] hover:shadow-md transition">
 
                         <div class="w-12 h-12 rounded-xl bg-[#D8B982] text-[#49372C] flex items-center justify-center">
@@ -200,6 +207,7 @@
                     </div>
 
                     <a href="{{ route('product') }}"
+                    <a href="{{ url('/#shop') }}"
                         class="inline-flex items-center gap-2 text-sm font-semibold text-[#667C68] hover:underline">
                         See all products
                         <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
@@ -412,6 +420,7 @@
                 </p>
 
                 <a href="{{ route('product') }}"
+                <a href="{{ url('/#shop') }}"
                     class="mt-7 inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-[#667C68] text-[#fdfefb] font-semibold hover:opacity-90 transition">
                     Shop Now
                     <i data-lucide="arrow-right" class="w-4 h-4"></i>

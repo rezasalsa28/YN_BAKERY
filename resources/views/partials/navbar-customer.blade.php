@@ -21,7 +21,8 @@
                     Shop
                 </a>
 
-                <a href="{{ route('customer.orders.index') }}" class="text-sm font-medium text-[#93BC56] hover:text-[#ABCB78] transition">
+                <a href="{{ route('customer.orders.index') }}"
+                    class="text-sm font-medium text-[#93BC56] hover:text-[#ABCB78] transition">
                     My Orders
                 </a>
             </div>
@@ -118,7 +119,7 @@
 
         <div class="flex flex-col gap-4 text-sm text-[#93BC56]">
             <a href="{{ url('/') }}" class="hover:text-[#ABCB78]">Home</a>
-            <a href="{{ url('/#shop') }}" class="hover:text-[#ABCB78]">Shop</a>
+            <a href="{{ route('product') }}" class="hover:text-[#ABCB78]">Shop</a>
             <a href="{{ route('customer.orders.index') }}" class="hover:text-[#ABCB78]">Riwayat Pemesanan</a>
             <a href="{{ route('customer.cart.index') }}" class="hover:text-[#ABCB78]">Shopping Cart</a>
             <a href="{{ route('customer.profile.index') }}" class="hover:text-[#ABCB78]">Profile Saya</a>

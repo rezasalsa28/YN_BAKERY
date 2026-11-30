@@ -20,6 +20,7 @@ class Product extends Model
         'image',
         'is_available',
         'is_active',
+
     ];
 
     protected function casts(): array
@@ -28,6 +29,8 @@ class Product extends Model
             'price'        => 'decimal:2',
             'is_available' => 'boolean',
             'is_active'    => 'boolean',
+            'price' => 'decimal:2',
+            'is_available' => 'boolean',
         ];
     }
 

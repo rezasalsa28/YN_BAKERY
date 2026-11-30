@@ -9,17 +9,17 @@
         categories: @js(array_merge(['All'], $categories)),
         selectedProduct: null,
         modalQty: 1,
-    
+
         get filteredProducts() {
             return this.products.filter(product => {
                 const matchesCategory =
                     this.activeCategory === 'All' ||
                     product.category === this.activeCategory;
-    
+
                 const matchesSearch =
                     product.name.toLowerCase().includes(this.search.toLowerCase()) ||
                     product.description.toLowerCase().includes(this.search.toLowerCase());
-    
+
                 return matchesCategory && matchesSearch;
             });
         }

@@ -8,7 +8,7 @@
 
         <!-- Password -->
         <div>
-            <x-input-label for="password" :value="__('Password')" />
+            <x-input-label for="password" :value="__('Password')" class="text-[#93BC56] font-semibold" />
 
             <x-text-input id="password" class="block mt-1 w-full"
                             type="password"
@@ -18,7 +18,7 @@
             <x-input-error :messages="$errors->get('password')" class="mt-2" />
         </div>
 
-        <div class="flex justify-end mt-4">
+        <div class="flex justify-end mt-6">
             <x-primary-button>
                 {{ __('Confirm') }}
             </x-primary-button>
