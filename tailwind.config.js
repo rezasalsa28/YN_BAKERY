@@ -14,6 +14,24 @@ export default {
             fontFamily: {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],
             },
+            colors: {
+                // Exact Sage Green Palette
+                'sage-bg': '#EEFED7',
+                'sage-heading': '#93BC56',
+                'sage-sub': '#9ABC6B',
+                'sage-accent': '#ABCB78',
+                'sage-surface': '#FFFFFF',
+                sage: {
+                    bg: '#EEFED7',
+                    heading: '#93BC56',
+                    sub: '#9ABC6B',
+                    accent: '#ABCB78',
+                    surface: '#FFFFFF',
+                    dark: '#486622',
+                    darker: '#2D4419',
+                    light: '#F4FDE8',
+                },
+            },
         },
     },
 

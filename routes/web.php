@@ -3,20 +3,80 @@
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\CashierMenuController;
+use App\Http\Controllers\ProductController;
+use App\Models\Product;
+
+
 
 Route::get('/', function () {
-    return view('welcome');
-});
+    $featuredProducts = Product::with('category')
+        ->where('is_available', true)
+        ->whereNotNull('image')
+        ->orderByDesc('id')
+        ->take(3)
+        ->get();
 
+    return view('welcome', compact('featuredProducts'));
+});
 
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware('auth')
     ->name('dashboard');
 
+Route::get('/product', [ProductController::class, 'index'])
+    ->name('product');
+
 Route::middleware('auth')->group(function () {
+    // Admin Reports & Analytics
+    Route::get('/admin/reports', [DashboardController::class, 'reports'])->name('admin.reports');
+    Route::get('/admin/reports/export', [DashboardController::class, 'exportReports'])->name('admin.reports.export');
+
+    // Profile Management
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
 require __DIR__ . '/auth.php';
+
+// Customer Routes
+Route::middleware(['auth'])->prefix('customer')->name('customer.')->group(function () {
+    // Keranjang
+    Route::get('/cart', [\App\Http\Controllers\Customer\CartController::class, 'index'])->name('cart.index');
+    Route::post('/cart', [\App\Http\Controllers\Customer\CartController::class, 'store'])->name('cart.store');
+    Route::patch('/cart/{cart}', [\App\Http\Controllers\Customer\CartController::class, 'update'])->name('cart.update');
+    Route::delete('/cart/{cart}', [\App\Http\Controllers\Customer\CartController::class, 'destroy'])->name('cart.destroy');
+
+    // Checkout / Payment
+    Route::get('/checkout', [\App\Http\Controllers\Customer\CheckoutController::class, 'index'])->name('checkout.index');
+    Route::post('/checkout', [\App\Http\Controllers\Customer\CheckoutController::class, 'store'])->name('checkout.store');
+    Route::get('/checkout/{order}/payment', [\App\Http\Controllers\Customer\CheckoutController::class, 'payment'])->name('checkout.payment');
+    Route::post('/checkout/{order}/upload-proof', [\App\Http\Controllers\Customer\CheckoutController::class, 'uploadProof'])->name('checkout.uploadProof');
+
+    // Riwayat Pesanan
+    Route::get('/orders', [\App\Http\Controllers\Customer\OrderController::class, 'index'])->name('orders.index');
+    Route::get('/orders/{order}', [\App\Http\Controllers\Customer\OrderController::class, 'show'])->name('orders.show');
+
+    // Favorit
+    Route::get('/favorites', [\App\Http\Controllers\Customer\FavoriteController::class, 'index'])->name('favorites.index');
+    Route::post('/favorites/{product}', [\App\Http\Controllers\Customer\FavoriteController::class, 'toggle'])->name('favorites.toggle');
+
+    // Profil Customer
+    Route::get('/profile', [\App\Http\Controllers\Customer\CustomerProfileController::class, 'index'])->name('profile.index');
+    Route::put('/profile', [\App\Http\Controllers\Customer\CustomerProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [\App\Http\Controllers\Customer\CustomerProfileController::class, 'updatePassword'])->name('profile.password');
+});
+
+// Cashier Routes
+Route::middleware('auth')->prefix('cashier')->name('cashier.')->group(function () {
+    Route::get('/menu', [CashierMenuController::class, 'menu'])->name('menu');
+    Route::post('/cart/add', [CashierMenuController::class, 'addToCart'])->name('cart.add');
+    Route::get('/cart', [CashierMenuController::class, 'cart'])->name('cart');
+    Route::post('/cart/update', [CashierMenuController::class, 'updateCart'])->name('cart.update');
+    Route::post('/cart/remove', [CashierMenuController::class, 'removeFromCart'])->name('cart.remove');
+    Route::post('/cart/clear', [CashierMenuController::class, 'clearCart'])->name('cart.clear');
+    Route::post('/cart/checkout', [CashierMenuController::class, 'checkout'])->name('cart.checkout');
+    Route::get('/purchase-history', [CashierMenuController::class, 'purchaseHistory'])->name('purchase-history');
+    Route::get('/orders/{id}', [CashierMenuController::class, 'orderDetail'])->name('orders.detail');
+});

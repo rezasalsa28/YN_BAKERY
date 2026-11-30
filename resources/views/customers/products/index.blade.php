@@ -1,0 +1,123 @@
+@extends('layouts.app')
+
+@section('content')
+<section class="py-10 bg-[#F8F3EA] min-h-screen">
+    <div class="max-w-7xl mx-auto px-6 lg:px-8">
+
+        {{-- Header --}}
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-[#684936]">Menu Kami</h1>
+            <p class="text-gray-500 mt-1">Temukan roti, kue, dan pastri segar favorit Anda.</p>
+        </div>
+
+        {{-- Search & Filter --}}
+        <div class="flex flex-col md:flex-row gap-4 mb-8">
+            <form method="GET" action="{{ route('customer.products.index') }}"
+                  class="flex flex-1 gap-3">
+
+                {{-- Search --}}
+                <div class="relative flex-1">
+                    <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"></i>
+                    <input type="text" name="search" value="{{ request('search') }}"
+                           placeholder="Cari produk..."
+                           class="w-full pl-10 pr-4 py-2.5 rounded-full border border-[#E8DCCE]
+                                  bg-white text-sm focus:ring-[#B17A50] focus:border-[#B17A50]">
+                </div>
+
+                {{-- Category filter --}}
+                <select name="category"
+                        onchange="this.form.submit()"
+                        class="rounded-full border border-[#E8DCCE] bg-white text-sm px-4 py-2.5
+                               text-[#684936] focus:ring-[#B17A50] focus:border-[#B17A50]">
+                    <option value="">Semua Kategori</option>
+                    @foreach($categories as $cat)
+                        <option value="{{ $cat->slug }}"
+                                {{ request('category') === $cat->slug ? 'selected' : '' }}>
+                            {{ $cat->name }}
+                        </option>
+                    @endforeach
+                </select>
+
+                <button type="submit"
+                        class="px-5 py-2.5 rounded-full bg-[#684936] text-white text-sm
+                               hover:bg-[#846044] transition">
+                    Cari
+                </button>
+            </form>
+        </div>
+
+        {{-- Products Grid --}}
+        @if($products->count())
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                @foreach($products as $product)
+                    <div class="group bg-white rounded-xl border border-[#E8DCCE] overflow-hidden
+                                hover:shadow-lg transition">
+                        <a href="{{ route('customer.products.show', $product->slug) }}">
+                            <div class="h-48 bg-[#F3E8D8] flex items-center justify-center overflow-hidden">
+                                @if($product->image)
+                                    <img src="{{ asset('storage/' . $product->image) }}"
+                                         alt="{{ $product->name }}"
+                                         class="h-full w-full object-cover group-hover:scale-105 transition duration-300">
+                                @else
+                                    <span class="text-5xl">🧁</span>
+                                @endif
+                            </div>
+                        </a>
+
+                        <div class="p-5">
+                            <span class="text-xs text-[#987A60] font-medium">
+                                {{ $product->category->name ?? '' }}
+                            </span>
+
+                            <a href="{{ route('customer.products.show', $product->slug) }}">
+                                <h3 class="font-semibold text-[#684936] mt-1 truncate
+                                           group-hover:text-[#B17A50] transition">
+                                    {{ $product->name }}
+                                </h3>
+                            </a>
+
+                            <p class="text-[#B17A50] font-bold text-lg mt-2">
+                                Rp {{ number_format($product->price, 0, ',', '.') }}
+                            </p>
+
+                            <div class="flex items-center justify-between mt-3">
+                                <span class="text-xs {{ $product->stock > 0 ? 'text-green-600' : 'text-red-500' }}">
+                                    {{ $product->stock > 0 ? 'Stok: ' . $product->stock : 'Habis' }}
+                                </span>
+
+                                @auth
+                                    @if(auth()->user()->role === 'customer' && $product->stock > 0)
+                                        <form action="{{ route('customer.cart.store') }}" method="POST">
+                                            @csrf
+                                            <input type="hidden" name="product_id" value="{{ $product->id }}">
+                                            <input type="hidden" name="qty" value="1">
+                                            <button type="submit"
+                                                    class="p-2 rounded-full bg-[#684936] text-white
+                                                           hover:bg-[#846044] transition"
+                                                    title="Tambah ke Keranjang">
+                                                <i data-lucide="plus" class="w-4 h-4"></i>
+                                            </button>
+                                        </form>
+                                    @endif
+                                @endauth
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+
+            {{-- Pagination --}}
+            <div class="mt-8">
+                {{ $products->links() }}
+            </div>
+        @else
+            <div class="text-center py-20">
+                <span class="text-5xl block mb-4">🔍</span>
+                <h3 class="text-xl font-semibold text-[#684936]">Produk tidak ditemukan</h3>
+                <p class="text-gray-500 mt-2">Coba ubah kata kunci atau filter kategori.</p>
+            </div>
+        @endif
+
+    </div>
+</section>
+@endsection
