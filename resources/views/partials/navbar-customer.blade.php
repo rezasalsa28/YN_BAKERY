@@ -5,8 +5,8 @@
 
             {{-- LOGO --}}
             <a href="{{ url('/') }}" class="flex items-center group">
-                <img src="{{ asset('images/logoyn.png') }}" alt="The Little Oven"
-                    class="h-6 md:h-8 w-auto object-contain transition-transform duration-300 group-hover:scale-105">
+                <img src="{{ asset('images/logoyn.png') }}" alt="Roemah Roti"
+                    class="h-7 md:h-9 w-auto object-contain transition-transform duration-300 group-hover:scale-105">
             </a>
 
             {{-- NAVIGATION --}}

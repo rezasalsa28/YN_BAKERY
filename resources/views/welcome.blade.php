@@ -11,59 +11,51 @@
 
         <div id="promoCarousel" class="relative w-full h-[66.67vh] min-h-[500px] max-h-[850px] bg-[#26351D]">
 
-            {{-- SLIDE 1: PAKET ROTI HEMAT --}}
+            {{-- SLIDE 1: HERO UTAMA ROEMAH ROTI --}}
             <div class="promo-slide absolute inset-0 transition-opacity duration-700 opacity-100 z-10"
                 style="background:
-            linear-gradient(90deg, rgba(20,27,15,.94) 0%, rgba(20,27,15,.82) 38%, rgba(20,27,15,.15) 100%),
+            linear-gradient(90deg, rgba(20,27,15,.95) 0%, rgba(20,27,15,.82) 42%, rgba(20,27,15,.25) 100%),
             url('{{ asset('images/promo/promo1.jpeg') }}') center/cover;">
 
-                <div class="h-full max-w-7xl mx-auto px-7 md:px-16 lg:px-20 flex items-center">
+                <div class="h-full max-w-7xl mx-auto px-6 sm:px-8 md:px-16 lg:px-20 flex items-center">
 
-                    <div class="max-w-xl text-white">
+                    <div class="max-w-2xl text-white">
 
                         <span
-                            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#ABCB78]/20 border border-[#ABCB78]/50 text-[#D8EAAE] text-[10px] md:text-xs font-bold tracking-widest uppercase mb-5">
-                            Promo Spesial
+                            class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#ABCB78]/25 border border-[#ABCB78]/50 text-[#EEFED7] text-[10px] md:text-xs font-bold tracking-widest uppercase mb-5 backdrop-blur-xs">
+                            <span class="w-2 h-2 rounded-full bg-[#93BC56] animate-pulse"></span>
+                            Roemah Roti · YN Cake & Bakery
                         </span>
 
-                        <p class="text-xs font-bold tracking-[3px] uppercase text-[#ABCB78] mb-3">
-                            BUNDLING LEBIH HEMAT
+                        <p class="text-xs md:text-sm font-bold tracking-[3px] uppercase text-[#ABCB78] mb-3">
+                            FRESHLY BAKED EVERYDAY
                         </p>
 
-                        <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold leading-[1.08]">
-                            Tiga Roti,
-                            <span class="block italic font-normal text-[#ABCB78]">
-                                Satu Harga Spesial.
+                        <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-[1.1] text-white">
+                            Roti yang Enak.
+                            <span class="block italic font-normal text-[#D8EAAE]">
+                                Selalu Punya Cerita.
                             </span>
-                        </h2>
+                        </h1>
 
-                        <p class="mt-4 text-xs md:text-sm text-white/90 leading-relaxed max-w-md">
-                            Nikmati tiga pilihan roti favorit dalam satu paket.
-                            Lebih hemat, lebih banyak cerita untuk dinikmati bersama.
+                        <p class="mt-4 text-xs sm:text-sm md:text-base text-white/90 leading-relaxed max-w-lg">
+                            Setiap roti dibuat dengan sepenuh hati untuk menemani momen sederhana dan menghadirkan kebahagiaan di setiap gigitan.
                         </p>
 
-                        <div class="mt-5 flex items-center gap-4">
-                            <div>
-                                <p class="text-[10px] md:text-xs uppercase tracking-widest text-white/60">
-                                    Paket isi 3 roti
-                                </p>
-                                <p class="text-2xl md:text-3xl font-bold text-[#D8EAAE]">
-                                    Rp49.000
-                                </p>
-                            </div>
+                        <div class="mt-7 flex flex-wrap items-center gap-4">
+                            <a href="{{ url('/product') }}"
+                                class="group inline-flex items-center gap-3 px-7 py-3.5 bg-[#EEFED7] text-[#26351D] text-xs font-extrabold tracking-wider rounded-full hover:bg-[#ABCB78] hover:shadow-lg transition-all duration-300">
+                                JELAJAHI MENU KAMI
+                                <span class="text-base group-hover:translate-x-1 transition-transform">→</span>
+                            </a>
 
-                            <span class="text-[10px] md:text-xs px-3 py-2 rounded-lg bg-[#ABCB78] text-[#26351D] font-bold">
-                                PAKET HEMAT
-                            </span>
+                            <a href="#about"
+                                class="inline-flex items-center gap-2 px-6 py-3.5 border border-white/40 text-white text-xs font-bold rounded-full hover:bg-white/10 transition">
+                                Cerita Kami
+                            </a>
                         </div>
 
-                        <a href="{{ url('/product') }}"
-                            class="group inline-flex items-center gap-4 mt-6 px-6 py-3 bg-[#EEFED7] text-[#26351D] text-xs font-bold tracking-wide rounded-full hover:bg-[#ABCB78] transition-all duration-300">
-                            PILIH PAKET SEKARANG
-                            <span class="text-lg group-hover:translate-x-1 transition-transform">→</span>
-                        </a>
-
-                        <p class="mt-5 text-[9px] md:text-[10px] tracking-[3px] uppercase text-white/60">
+                        <p class="mt-6 text-[9px] md:text-[10px] tracking-[3px] uppercase text-white/60">
                             DIBUAT SEGAR · DINIKMATI BERSAMA
                         </p>
 
@@ -71,12 +63,12 @@
 
                 </div>
 
-                {{-- BADGE PROMO --}}
+                {{-- BADGE HERO --}}
                 <div
-                    class="absolute right-[8%] top-[15%] hidden lg:flex flex-col items-center justify-center w-32 h-32 rounded-full bg-[#ABCB78] text-[#26351D] shadow-2xl rotate-12">
-                    <span class="text-xs font-bold tracking-widest">SPECIAL</span>
-                    <span class="text-3xl font-black">DEAL</span>
-                    <span class="text-xs font-bold">3 ROTI</span>
+                    class="absolute right-[8%] top-[20%] hidden lg:flex flex-col items-center justify-center w-36 h-36 rounded-full bg-[#ABCB78] text-[#26351D] shadow-2xl rotate-6 border-4 border-white/20">
+                    <span class="text-[11px] font-bold tracking-widest uppercase">YN Cake</span>
+                    <span class="text-2xl font-black">BAKERY</span>
+                    <span class="text-[10px] font-bold text-[#26351D]/80">PADANG</span>
                 </div>
 
             </div>
@@ -398,27 +390,36 @@
                     {{-- PRODUK UTAMA --}}
                     @php
                         $mainProduct = $featuredProducts->first();
+                        $mainImg = $mainProduct->image_url ?? ($mainProduct->image ? asset(str_replace('\\', '/', $mainProduct->image)) : null);
                     @endphp
 
                     <div class="md:col-span-7 group">
 
                         <a href="{{ url('/product') }}" class="block">
 
-                            <div class="relative h-[400px] md:h-[570px] bg-[#EEFED7] overflow-hidden">
+                            <div class="relative h-[400px] md:h-[570px] bg-[#EEFED7] overflow-hidden rounded-2xl flex items-center justify-center">
 
-                                <img src="{{ asset(str_replace('\\', '/', $mainProduct->image)) }}"
-                                    alt="{{ $mainProduct->name }}"
-                                    class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
+                                @if ($mainImg)
+                                    <img src="{{ $mainImg }}"
+                                        alt="{{ $mainProduct->name }}"
+                                        class="w-full h-full object-cover group-hover:scale-105 transition duration-700"
+                                        onerror="this.onerror=null; this.src='{{ asset('images/logoyn.png') }}'; this.className='w-28 h-28 object-contain opacity-70';">
+                                @else
+                                    <div class="flex flex-col items-center justify-center text-[#93BC56] p-6 text-center">
+                                        <i data-lucide="cake" class="w-16 h-16 mb-2"></i>
+                                        <span class="text-xs font-bold text-[#9ABC6B] uppercase tracking-wider">Roemah Roti</span>
+                                    </div>
+                                @endif
 
                                 <div class="absolute top-6 left-6">
                                     <span
-                                        class="bg-[#FFFFFF] px-4 py-2 text-[10px] font-bold tracking-[2px] text-black uppercase">
+                                        class="bg-[#FFFFFF] px-4 py-2 text-[10px] font-bold tracking-[2px] text-black uppercase shadow-xs rounded-full">
                                         Produk Unggulan
                                     </span>
                                 </div>
 
                                 <div
-                                    class="absolute bottom-6 right-6 w-12 h-12 rounded-full bg-[#FFFFFF] flex items-center justify-center text-black text-xl group-hover:bg-[#ABCB78] group-hover:text-white transition">
+                                    class="absolute bottom-6 right-6 w-12 h-12 rounded-full bg-[#FFFFFF] flex items-center justify-center text-black text-xl group-hover:bg-[#ABCB78] group-hover:text-white transition shadow-sm">
                                     ↗
                                 </div>
 
@@ -453,16 +454,27 @@
                     <div class="md:col-span-5 flex flex-col gap-10">
 
                         @foreach ($featuredProducts->skip(1) as $product)
+                            @php
+                                $prodImg = $product->image_url ?? ($product->image ? asset(str_replace('\\', '/', $product->image)) : null);
+                            @endphp
                             <a href="{{ url('/product') }}" class="group block">
 
-                                <div class="relative h-[270px] md:h-[350px] bg-[#EEFED7] overflow-hidden">
+                                <div class="relative h-[270px] md:h-[350px] bg-[#EEFED7] overflow-hidden rounded-2xl flex items-center justify-center">
 
-                                    <img src="{{ asset(str_replace('\\', '/', $product->image)) }}"
-                                        alt="{{ $product->name }}"
-                                        class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
+                                    @if ($prodImg)
+                                        <img src="{{ $prodImg }}"
+                                            alt="{{ $product->name }}"
+                                            class="w-full h-full object-cover group-hover:scale-105 transition duration-700"
+                                            onerror="this.onerror=null; this.src='{{ asset('images/logoyn.png') }}'; this.className='w-24 h-24 object-contain opacity-70';">
+                                    @else
+                                        <div class="flex flex-col items-center justify-center text-[#93BC56] p-4 text-center">
+                                            <i data-lucide="cake" class="w-12 h-12 mb-1"></i>
+                                            <span class="text-[10px] font-bold text-[#9ABC6B] uppercase tracking-wider">Roemah Roti</span>
+                                        </div>
+                                    @endif
 
                                     <div
-                                        class="absolute bottom-5 right-5 w-11 h-11 rounded-full bg-[#FFFFFF] flex items-center justify-center text-black group-hover:bg-[#ABCB78] group-hover:text-white transition">
+                                        class="absolute bottom-5 right-5 w-11 h-11 rounded-full bg-[#FFFFFF] flex items-center justify-center text-black group-hover:bg-[#ABCB78] group-hover:text-white transition shadow-sm">
                                         ↗
                                     </div>
 
@@ -516,7 +528,9 @@
 
     <section id="about" class="bg-[#93BC56] overflow-hidden">
 
-        <div class="grid grid-cols-1 lg:grid-cols-2">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8 py-12 md:py-20">
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
 
             {{-- GAMBAR COLLAGE --}}
             <div class="p-5 md:p-8 lg:p-10 flex items-center">
@@ -634,6 +648,8 @@
             </div>
 
         </div>
+
+    </div>
 
     </section>
 

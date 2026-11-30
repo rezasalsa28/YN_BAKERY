@@ -6,7 +6,7 @@
 
             {{-- LOGO --}}
             <a href="{{ url('/') }}" class="flex items-center group">
-                <img src="{{ asset('images/logoyn.png') }}" alt="The Little Oven"
+                <img src="{{ asset('images/logoyn.png') }}" alt="Roemah Roti"
                     class="h-8 md:h-10 w-auto object-contain transition-transform duration-300 group-hover:scale-105">
             </a>
 
