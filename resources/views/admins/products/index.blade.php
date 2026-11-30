@@ -49,6 +49,20 @@
             </div>
         @endif
 
+        @if (session('error'))
+            <div class="mb-6 p-4 rounded-2xl bg-white border-l-4 border-rose-500 shadow-xs flex items-center justify-between text-sm text-gray-800">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center shrink-0">
+                        <i data-lucide="alert-circle" class="w-5 h-5"></i>
+                    </div>
+                    <span class="font-medium">{{ session('error') }}</span>
+                </div>
+                <button type="button" onclick="this.parentElement.remove()" class="text-gray-400 hover:text-gray-600">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+        @endif
+
         {{-- STATS STRIP (4 CARDS) --}}
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
             {{-- Total Produk --}}
@@ -213,8 +227,8 @@
                                     <div class="flex items-center gap-3">
                                         {{-- Image Thumbnail with Fallback --}}
                                         <div class="w-14 h-14 rounded-xl bg-[#EEFED7] border border-[#ABCB78]/30 overflow-hidden shrink-0 flex items-center justify-center">
-                                            @if ($product->image)
-                                                <img src="{{ asset('storage/' . $product->image) }}"
+                                            @if ($product->image_url)
+                                                <img src="{{ $product->image_url }}"
                                                      alt="{{ $product->name }}"
                                                      class="w-full h-full object-cover"
                                                      onerror="this.onerror=null; this.src='{{ asset('images/logoyn.png') }}'; this.className='w-8 h-8 object-contain opacity-70';">

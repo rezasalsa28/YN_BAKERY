@@ -47,8 +47,8 @@
                 {{-- Product Image Showcase --}}
                 <div class="flex flex-col items-center">
                     <div class="w-full aspect-square rounded-2xl bg-[#EEFED7] border border-[#ABCB78]/30 overflow-hidden flex items-center justify-center relative shadow-xs">
-                        @if ($product->image)
-                            <img src="{{ asset('storage/' . $product->image) }}"
+                        @if ($product->image_url)
+                            <img src="{{ $product->image_url }}"
                                 alt="{{ $product->name }}"
                                 class="w-full h-full object-cover"
                                 onerror="this.onerror=null; this.src='{{ asset('images/logoyn.png') }}'; this.className='w-28 h-28 object-contain opacity-70';">

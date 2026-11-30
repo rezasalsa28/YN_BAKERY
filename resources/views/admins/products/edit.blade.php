@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="bg-[#EEFED7] min-h-screen py-10" x-data="{ imagePreview: '{{ $product->image ? asset('storage/' . $product->image) : '' }}' }">
+<div class="bg-[#EEFED7] min-h-screen py-10" x-data="{ imagePreview: '{{ $product->image_url ?? '' }}' }">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {{-- BREADCRUMB & HEADER --}}

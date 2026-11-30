@@ -5,14 +5,34 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\CashierMenuController;
 use App\Http\Controllers\AdminProductController;
+use App\Http\Controllers\ProductController;
+use App\Models\Product;
 
 Route::get('/', function () {
-    return view('welcome');
+    $featuredProducts = Product::with('category')
+        ->where('is_available', true)
+        ->whereNotNull('image')
+        ->orderByDesc('id')
+        ->take(3)
+        ->get();
+
+    if ($featuredProducts->isEmpty()) {
+        $featuredProducts = Product::with('category')
+            ->where('is_available', true)
+            ->orderByDesc('id')
+            ->take(3)
+            ->get();
+    }
+
+    return view('welcome', compact('featuredProducts'));
 });
 
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware('auth')
     ->name('dashboard');
+
+Route::get('/product', [ProductController::class, 'index'])
+    ->name('product');
 
 Route::middleware('auth')->group(function () {
     // Admin Reports & Analytics
@@ -43,3 +63,4 @@ Route::middleware('auth')->prefix('cashier')->name('cashier.')->group(function (
     Route::get('/purchase-history', [CashierMenuController::class, 'purchaseHistory'])->name('purchase-history');
     Route::get('/orders/{id}', [CashierMenuController::class, 'orderDetail'])->name('orders.detail');
 });
+

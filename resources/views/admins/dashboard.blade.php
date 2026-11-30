@@ -36,6 +36,21 @@
             </div>
         </div>
 
+        {{-- FLASH ALERT MESSAGES --}}
+        @if (session('success'))
+            <div class="mb-6 p-4 rounded-2xl bg-white border-l-4 border-[#93BC56] shadow-xs flex items-center justify-between text-sm text-gray-800">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-[#EEFED7] text-[#93BC56] flex items-center justify-center shrink-0">
+                        <i data-lucide="check-circle" class="w-5 h-5"></i>
+                    </div>
+                    <span class="font-medium">{{ session('success') }}</span>
+                </div>
+                <button type="button" onclick="this.parentElement.remove()" class="text-gray-400 hover:text-gray-600">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+        @endif
+
         {{-- KPI SUMMARY CARDS (4 COLUMNS) --}}
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
 
@@ -221,8 +236,11 @@
 
                                     {{-- Thumbnail --}}
                                     <div class="w-11 h-11 rounded-xl bg-white border border-[#ABCB78]/30 overflow-hidden shrink-0 flex items-center justify-center">
-                                        @if (!empty($item['image']))
-                                            <img src="{{ asset('storage/' . $item['image']) }}" alt="{{ $item['name'] }}" class="w-full h-full object-cover">
+                                        @php
+                                            $topImg = !empty($item['image']) ? (str_starts_with($item['image'], 'http') ? $item['image'] : (str_starts_with($item['image'], 'images/') ? asset($item['image']) : asset('storage/' . ltrim($item['image'], '/')))) : null;
+                                        @endphp
+                                        @if ($topImg)
+                                            <img src="{{ $topImg }}" alt="{{ $item['name'] }}" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='{{ asset('images/logoyn.png') }}'; this.className='w-6 h-6 object-contain opacity-70';">
                                         @else
                                             <i data-lucide="cake" class="w-5 h-5 text-[#93BC56]"></i>
                                         @endif
@@ -274,8 +292,11 @@
                             <div class="p-3 rounded-2xl border border-gray-100 bg-gray-50/60 hover:bg-white hover:border-[#ABCB78]/40 transition flex items-center justify-between gap-3">
                                 <div class="flex items-center gap-3">
                                     <div class="w-11 h-11 rounded-xl bg-white border border-gray-200 overflow-hidden shrink-0 flex items-center justify-center">
-                                        @if (!empty($prod['image']))
-                                            <img src="{{ asset('storage/' . $prod['image']) }}" alt="{{ $prod['name'] }}" class="w-full h-full object-cover">
+                                        @php
+                                            $lowImg = !empty($prod['image']) ? (str_starts_with($prod['image'], 'http') ? $prod['image'] : (str_starts_with($prod['image'], 'images/') ? asset($prod['image']) : asset('storage/' . ltrim($prod['image'], '/')))) : null;
+                                        @endphp
+                                        @if ($lowImg)
+                                            <img src="{{ $lowImg }}" alt="{{ $prod['name'] }}" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='{{ asset('images/logoyn.png') }}'; this.className='w-6 h-6 object-contain opacity-70';">
                                         @else
                                             <i data-lucide="package" class="w-5 h-5 text-gray-400"></i>
                                         @endif

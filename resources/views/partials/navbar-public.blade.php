@@ -1,4 +1,4 @@
-<nav x-data="{ open: false }" class="bg-[#EEFED7] border-b border-[#ABCB78]/50 relative z-50">
+<nav x-data="{ open: false }" class="bg-[#EEFED7] border-b border-[#ABCB78]/50 relative z-50 sticky top-0">
 
     <div class="max-w-7xl mx-auto px-6 lg:px-8">
 
@@ -6,7 +6,7 @@
 
             {{-- LOGO --}}
             <a href="{{ url('/') }}" class="flex items-center group">
-                <img src="{{ asset('images/logoyn.png') }}" alt="The Little Oven"
+                <img src="{{ asset('images/logoyn.png') }}" alt="Roemah Roti"
                     class="h-8 md:h-10 w-auto object-contain transition-transform duration-300 group-hover:scale-105">
             </a>
 
@@ -14,21 +14,23 @@
             {{-- DESKTOP NAVIGATION --}}
             <div class="hidden md:flex items-center gap-8">
 
-                <a href="{{ url('/') }}" class="text-sm font-semibold text-black hover:text-[#93BC56] transition">
+                <a href="{{ url('/') }}"
+                    class="text-base font-semibold text-black hover:text-[#93BC56] transition">
                     Home
                 </a>
 
-                <a href="{{ url('/products') }}"
-                    class="text-sm font-semibold text-black hover:text-[#93BC56] transition">
+                <a href="{{ url('/#shop') }}"
+                    class="text-base font-semibold text-black hover:text-[#93BC56] transition">
                     Our Menu
                 </a>
 
-                <a href="{{ url('/#about') }}" class="text-sm font-semibold text-black hover:text-[#93BC56] transition">
+                <a href="{{ url('/#about') }}"
+                    class="text-base font-semibold text-black hover:text-[#93BC56] transition">
                     About Us
                 </a>
 
                 <a href="{{ url('/#outlet') }}"
-                    class="text-sm font-semibold text-black hover:text-[#93BC56] transition">
+                    class="text-base font-semibold text-black hover:text-[#93BC56] transition">
                     Our Outlet
                 </a>
 
@@ -72,7 +74,7 @@
     {{-- MOBILE MENU --}}
     <div x-show="open" x-transition x-cloak class="md:hidden bg-[#EEFED7] border-t border-[#ABCB78]/50 px-6 py-6">
 
-        <div class="flex flex-col gap-5 text-sm font-semibold text-black">
+        <div class="flex flex-col gap-5 text-base font-semibold text-black">
 
             <a href="{{ url('/') }}" @click="open = false" class="hover:text-[#93BC56] transition">
                 Home
