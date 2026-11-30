@@ -108,11 +108,12 @@
            transition-all duration-300 flex flex-col h-full">
 
                         {{-- GAMBAR PRODUK --}}
-                        <div class="relative aspect-[4/5] overflow-hidden rounded-xl bg-[#EEFED7]">
+                        <div class="relative aspect-[4/5] overflow-hidden rounded-xl bg-[#EEFED7] flex items-center justify-center">
 
-                            <img :src="product.image" :alt="product.name"
+                            <img :src="product.image || '{{ asset('images/logoyn.png') }}'" :alt="product.name"
                                 class="w-full h-full object-cover transition duration-500 group-hover:scale-105"
-                                onerror="this.style.display='none'">
+                                :class="!product.image ? '!w-24 !h-24 !object-contain opacity-60' : ''"
+                                onerror="this.onerror=null; this.src='{{ asset('images/logoyn.png') }}'; this.className='w-24 h-24 object-contain opacity-60 m-auto';">
 
                             {{-- LABEL PRODUK --}}
                             <template x-if="product.label">

@@ -100,8 +100,22 @@
                                     {{-- Item Info --}}
                                     <div class="flex items-center gap-3.5 flex-1 min-w-0">
                                         <div class="w-14 h-14 bg-[#EEFED7] rounded-xl flex items-center justify-center shrink-0 border border-[#ABCB78]/30 overflow-hidden">
-                                            @if (!empty($item['image']))
-                                                <img src="{{ asset('storage/' . $item['image']) }}" alt="{{ $item['name'] }}" class="w-full h-full object-cover">
+                                            @php
+                                                $imgRaw = $item['image'] ?? null;
+                                                $cartImg = null;
+                                                if ($imgRaw) {
+                                                    $imgRaw = str_replace('\\', '/', $imgRaw);
+                                                    if (str_starts_with($imgRaw, 'http')) {
+                                                        $cartImg = $imgRaw;
+                                                    } elseif (str_starts_with($imgRaw, 'images/')) {
+                                                        $cartImg = asset($imgRaw);
+                                                    } else {
+                                                        $cartImg = asset('storage/' . ltrim($imgRaw, '/'));
+                                                    }
+                                                }
+                                            @endphp
+                                            @if ($cartImg)
+                                                <img src="{{ $cartImg }}" alt="{{ $item['name'] }}" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='{{ asset('images/logoyn.png') }}'; this.className='w-8 h-8 object-contain opacity-70';">
                                             @else
                                                 <svg class="w-6 h-6 text-[#9ABC6B]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"

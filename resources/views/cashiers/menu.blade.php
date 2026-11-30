@@ -96,16 +96,20 @@
                             {{-- Product Image Placeholder --}}
                             <div class="h-40 bg-gradient-to-br from-[#EEFED7] to-[#ABCB78]/20
                                         flex items-center justify-center relative overflow-hidden">
-                                @if ($product->image)
-                                    <img src="{{ asset('storage/' . $product->image) }}"
+                                @if ($product->image_url)
+                                    <img src="{{ $product->image_url }}"
                                          alt="{{ $product->name }}"
-                                         class="w-full h-full object-cover">
+                                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                         onerror="this.onerror=null; this.src='{{ asset('images/logoyn.png') }}'; this.className='w-16 h-16 object-contain opacity-70';">
                                 @else
-                                    <svg class="w-12 h-12 text-[#ABCB78] group-hover:scale-110 transition-transform" fill="none"
-                                         stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                                              d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                                    </svg>
+                                    <div class="flex flex-col items-center justify-center text-[#93BC56]">
+                                        <svg class="w-12 h-12 text-[#ABCB78] group-hover:scale-110 transition-transform" fill="none"
+                                             stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                                  d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                                        </svg>
+                                        <span class="text-[9px] font-bold text-[#9ABC6B] uppercase tracking-wider mt-1">Roemah Roti</span>
+                                    </div>
                                 @endif
 
                                 {{-- Category Badge --}}

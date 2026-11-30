@@ -20,12 +20,11 @@
     <body class="font-sans text-gray-800 antialiased bg-[#EEFED7]">
         <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 px-4">
             <div class="text-center mb-4">
-                <a href="/" class="flex flex-col items-center group">
-                    <span class="text-3xl font-extrabold tracking-tight text-[#93BC56] group-hover:text-[#ABCB78] transition">
-                        the little oven.
-                    </span>
-                    <span class="text-[11px] tracking-[3px] text-[#9ABC6B] font-semibold mt-1">
-                        FRESHLY BAKED, LOVINGLY MADE
+                <a href="{{ url('/') }}" class="flex flex-col items-center group">
+                    <img src="{{ asset('images/logoyn.png') }}" alt="Roemah Roti"
+                        class="h-12 md:h-14 w-auto object-contain transition-transform duration-300 group-hover:scale-105">
+                    <span class="text-[11px] tracking-[3px] text-[#93BC56] font-bold mt-2 uppercase">
+                        YN Cake & Bakery
                     </span>
                 </a>
             </div>

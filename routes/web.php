@@ -4,10 +4,9 @@ use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\CashierMenuController;
+use App\Http\Controllers\AdminProductController;
 use App\Http\Controllers\ProductController;
 use App\Models\Product;
-
-
 
 Route::get('/', function () {
     $featuredProducts = Product::with('category')
@@ -16,6 +15,14 @@ Route::get('/', function () {
         ->orderByDesc('id')
         ->take(3)
         ->get();
+
+    if ($featuredProducts->isEmpty()) {
+        $featuredProducts = Product::with('category')
+            ->where('is_available', true)
+            ->orderByDesc('id')
+            ->take(3)
+            ->get();
+    }
 
     return view('welcome', compact('featuredProducts'));
 });
@@ -31,6 +38,10 @@ Route::middleware('auth')->group(function () {
     // Admin Reports & Analytics
     Route::get('/admin/reports', [DashboardController::class, 'reports'])->name('admin.reports');
     Route::get('/admin/reports/export', [DashboardController::class, 'exportReports'])->name('admin.reports.export');
+
+    // Admin Products Management (CRUD)
+    Route::resource('admin/products', AdminProductController::class)->names('admin.products');
+    Route::patch('/admin/products/{product}/toggle-status', [AdminProductController::class, 'toggleStatus'])->name('admin.products.toggle-status');
 
     // Profile Management
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -52,3 +63,4 @@ Route::middleware('auth')->prefix('cashier')->name('cashier.')->group(function (
     Route::get('/purchase-history', [CashierMenuController::class, 'purchaseHistory'])->name('purchase-history');
     Route::get('/orders/{id}', [CashierMenuController::class, 'orderDetail'])->name('orders.detail');
 });
+

@@ -5,13 +5,8 @@
             <div class="flex">
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center">
-                    <a href="{{ route('dashboard') }}" class="flex flex-col">
-                        <span class="text-xl font-bold tracking-tight text-[#93BC56]">
-                            the little oven.
-                        </span>
-                        <span class="text-[9px] tracking-[2px] text-[#9ABC6B] font-medium">
-                            BAKERY SHOP
-                        </span>
+                    <a href="{{ route('dashboard') }}" class="flex items-center group">
+                        <img src="{{ asset('images/logoyn.png') }}" alt="Roemah Roti" class="h-8 w-auto object-contain transition-transform duration-300 group-hover:scale-105">
                     </a>
                 </div>
 

@@ -24,14 +24,13 @@ class ProductController extends Controller
         // Sesuaikan data database dengan struktur yang digunakan tampilan
         $products = $productData->map(function ($product) {
             return [
+                'id' => $product->id,
                 'name' => $product->name,
                 'category' => $product->category?->name ?? 'Uncategorized',
                 'description' => $product->description ?? '',
                 'price' => (float) $product->price,
                 'label' => null,
-                'image' => $product->image
-                    ? asset(str_replace('\\', '/', $product->image))
-                    : null,
+                'image' => $product->image_url,
             ];
         })->values();
 

@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ config('app.name', 'Bakery Shop') }}</title>
+    <title>{{ config('app.name', 'Roemah Roti') }}</title>
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">
@@ -67,14 +67,14 @@
 
     {{-- FLOATING WHATSAPP BUTTON: PUBLIC & CUSTOMER ONLY --}}
     @if (!auth()->check() || auth()->user()->role === 'customer')
-        <a href="https://wa.me/628XXXXXXXXXX" target="_blank" rel="noopener noreferrer"
+        <a href="https://wa.me/6282134840011" target="_blank" rel="noopener noreferrer"
             aria-label="Hubungi kami melalui WhatsApp"
             class="fixed bottom-6 right-6 z-50 flex items-center justify-center
                w-14 h-14 rounded-full
                bg-[#25D366] text-white
                shadow-lg shadow-black/20
                hover:bg-[#20BA5A] hover:scale-110
-               transition-all duration-300">
+               transition-all duration-300 group">
 
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-8 h-8">
                 <path

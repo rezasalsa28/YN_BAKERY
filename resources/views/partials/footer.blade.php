@@ -9,8 +9,8 @@
             <div class="lg:col-span-5">
 
                 {{-- LOGO --}}
-                <a href="{{ url('/') }}" class="inline-flex items-center">
-                    <img src="{{ asset('images/logoyn.png') }}" alt="Logo" class="h-10 object-contain">
+                <a href="{{ url('/') }}" class="inline-flex items-center group">
+                    <img src="{{ asset('images/logoyn.png') }}" alt="Roemah Roti" class="h-10 object-contain transition-transform duration-300 group-hover:scale-105">
                 </a>
 
                 {{-- TAGLINE --}}
@@ -50,7 +50,7 @@
                     </a>
 
                     {{-- WHATSAPP --}}
-                    <a href="#" aria-label="WhatsApp"
+                    <a href="https://wa.me/6282134840011" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"
                         class="w-10 h-10 rounded-full bg-[#ABCB78]/30 flex items-center justify-center
                text-[#93BC56] hover:bg-[#93BC56] hover:text-white transition-all duration-300">
                         <i data-lucide="message-circle" class="w-4 h-4"></i>
@@ -89,7 +89,7 @@
                     </li>
 
                     <li>
-                        <a href="{{ url('/#contact') }}" class="hover:text-[#93BC56] transition">
+                        <a href="{{ url('/#outlet') }}" class="hover:text-[#93BC56] transition">
                             Lokasi Kami
                         </a>
                     </li>
@@ -156,9 +156,16 @@
                             </li>
 
                             <li>
-                                <a href="{{ Route::has('admin.reports') ? route('admin.reports') : url('/admin/reports') }}"
-                                    class="hover:text-[#93BC56] transition">
-                                    Laporan
+                            <li>
+                                <a href="{{ route('admin.products.index') }}" class="hover:text-[#93BC56] transition">
+                                    Manajemen Produk
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ Route::has('admin.reports') ? route('admin.reports') : url('/admin/reports') }}" class="hover:text-[#93BC56] transition">
+                                    Laporan Penjualan
+                                </a>
+                            </li>
                                 </a>
                             </li>
 
