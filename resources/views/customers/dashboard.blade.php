@@ -2,6 +2,24 @@
 
 @section('content')
     <div class="min-h-screen bg-[#fdfefb]">
+        {{-- PROMO SECTION (Paling Atas) --}}
+        <div class="bg-[#26351D] text-white py-4 px-6 border-b border-[#ABCB78]/40">
+            <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+                <div class="flex items-center gap-3">
+                    <span class="px-3 py-1 rounded-full bg-[#ABCB78] text-[#26351D] text-xs font-bold uppercase tracking-wider">
+                        Promo Spesial
+                    </span>
+                    <p class="text-sm font-medium text-white/90">
+                        Bundling Lebih Hemat! Dapatkan diskon spesial untuk aneka paket roti hari ini.
+                    </p>
+                </div>
+                <a href="{{ route('product') }}"
+                   class="px-5 py-1.5 rounded-full bg-[#EEFED7] text-[#26351D] text-xs font-bold hover:bg-[#ABCB78] transition whitespace-nowrap">
+                    Lihat Promo &rarr;
+                </a>
+            </div>
+        </div>
+
 
         {{-- HERO / WELCOME --}}
         <section class="py-14 lg:py-20">
@@ -26,11 +44,15 @@
                         </p>
 
                         <div class="mt-8 flex flex-wrap gap-3">
+
+                            <a href="{{ route('product') }}"
                             <a href="{{ url('/#shop') }}"
                                 class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#667C68] text-[#fdfefb] font-semibold hover:opacity-90 transition">
                                 <i data-lucide="shopping-bag" class="w-4 h-4"></i>
                                 Explore Our Menu
                             </a>
+
+                            <a href="{{ route('customer.profile.index') }}"
 
                             <a href="{{ route('profile.edit') }}"
                                 class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full border border-[#667C68] text-[#667C68] font-semibold hover:bg-[#667C68] hover:text-[#fdfefb] transition">
@@ -90,6 +112,7 @@
                 <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
 
                     {{-- Browse Menu --}}
+                    <a href="{{ route('product') }}"
                     <a href="{{ url('/#shop') }}"
                         class="group p-6 rounded-2xl border border-[#D8B982] hover:border-[#667C68] hover:shadow-md transition">
 
@@ -113,6 +136,7 @@
 
 
                     {{-- My Orders --}}
+                    <a href="{{ route('customer.orders.index') }}"
                     <a href="#"
                         class="group p-6 rounded-2xl border border-[#D8B982] hover:border-[#C47B62] hover:shadow-md transition">
 
@@ -136,6 +160,7 @@
 
 
                     {{-- My Account --}}
+                    <a href="{{ route('customer.profile.index') }}"
                     <a href="{{ route('profile.edit') }}"
                         class="group p-6 rounded-2xl border border-[#D8B982] hover:border-[#667C68] hover:shadow-md transition">
 
@@ -181,6 +206,7 @@
                         </p>
                     </div>
 
+                    <a href="{{ route('product') }}"
                     <a href="{{ url('/#shop') }}"
                         class="inline-flex items-center gap-2 text-sm font-semibold text-[#667C68] hover:underline">
                         See all products
@@ -393,6 +419,7 @@
                     Explore our menu and find a little happiness in every bite.
                 </p>
 
+                <a href="{{ route('product') }}"
                 <a href="{{ url('/#shop') }}"
                     class="mt-7 inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-[#667C68] text-[#fdfefb] font-semibold hover:opacity-90 transition">
                     Shop Now

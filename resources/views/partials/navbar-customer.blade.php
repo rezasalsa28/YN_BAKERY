@@ -16,12 +16,13 @@
                     Home
                 </a>
 
-                <a href="{{ url('/#shop') }}"
+                <a href="{{ route('product') }}"
                     class="text-sm font-medium text-[#93BC56] hover:text-[#ABCB78] transition">
                     Shop
                 </a>
 
-                <a href="#orders" class="text-sm font-medium text-[#93BC56] hover:text-[#ABCB78] transition">
+                <a href="{{ route('customer.orders.index') }}"
+                    class="text-sm font-medium text-[#93BC56] hover:text-[#ABCB78] transition">
                     My Orders
                 </a>
             </div>
@@ -30,7 +31,7 @@
             <div class="hidden md:flex items-center gap-5">
 
                 {{-- CART --}}
-                <a href="#cart"
+                <a href="{{ route('customer.cart.index') }}"
                     class="text-[#93BC56] hover:text-[#ABCB78] transition p-2 rounded-full hover:bg-white/60"
                     title="Shopping Cart">
                     <i data-lucide="shopping-bag" class="w-5 h-5"></i>
@@ -72,18 +73,18 @@
 
                         <div class="border-t border-[#ABCB78]/20 my-1"></div>
 
-                        <a href="{{ route('profile.edit') }}"
+                        <a href="{{ route('customer.profile.index') }}"
                             class="flex items-center gap-3 px-4 py-2.5
                                   text-sm text-gray-700 hover:bg-[#EEFED7] hover:text-[#93BC56] transition">
                             <i data-lucide="user-round" class="w-4 h-4 text-[#9ABC6B]"></i>
-                            My Profile
+                            Profile Saya
                         </a>
 
-                        <a href="#orders"
+                        <a href="{{ route('customer.orders.index') }}"
                             class="flex items-center gap-3 px-4 py-2.5
                                   text-sm text-gray-700 hover:bg-[#EEFED7] hover:text-[#93BC56] transition">
                             <i data-lucide="package" class="w-4 h-4 text-[#9ABC6B]"></i>
-                            My Orders
+                            Riwayat Pemesanan
                         </a>
 
                         <div class="border-t border-[#ABCB78]/20 my-1"></div>
@@ -118,10 +119,10 @@
 
         <div class="flex flex-col gap-4 text-sm text-[#93BC56]">
             <a href="{{ url('/') }}" class="hover:text-[#ABCB78]">Home</a>
-            <a href="{{ url('/#shop') }}" class="hover:text-[#ABCB78]">Shop</a>
-            <a href="#orders" class="hover:text-[#ABCB78]">My Orders</a>
-            <a href="#cart" class="hover:text-[#ABCB78]">Shopping Cart</a>
-            <a href="{{ route('profile.edit') }}" class="hover:text-[#ABCB78]">My Profile</a>
+            <a href="{{ route('product') }}" class="hover:text-[#ABCB78]">Shop</a>
+            <a href="{{ route('customer.orders.index') }}" class="hover:text-[#ABCB78]">Riwayat Pemesanan</a>
+            <a href="{{ route('customer.cart.index') }}" class="hover:text-[#ABCB78]">Shopping Cart</a>
+            <a href="{{ route('customer.profile.index') }}" class="hover:text-[#ABCB78]">Profile Saya</a>
 
             <form method="POST" action="{{ route('logout') }}">
                 @csrf

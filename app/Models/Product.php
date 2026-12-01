@@ -13,11 +13,14 @@ class Product extends Model
     protected $fillable = [
         'category_id',
         'name',
+        'slug',
         'description',
         'price',
         'stock',
         'image',
         'is_available',
+        'is_active',
+
     ];
 
     protected $appends = [
@@ -27,6 +30,9 @@ class Product extends Model
     protected function casts(): array
     {
         return [
+            'price'        => 'decimal:2',
+            'is_available' => 'boolean',
+            'is_active'    => 'boolean',
             'price' => 'decimal:2',
             'is_available' => 'boolean',
         ];

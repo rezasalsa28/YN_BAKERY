@@ -25,10 +25,12 @@ class ProductController extends Controller
         $products = $productData->map(function ($product) {
             return [
                 'id' => $product->id,
+                'id' => $product->id,
                 'name' => $product->name,
                 'category' => $product->category?->name ?? 'Uncategorized',
                 'description' => $product->description ?? '',
                 'price' => (float) $product->price,
+                'stock' => $product->stock,
                 'label' => null,
                 'image' => $product->image_url,
             ];

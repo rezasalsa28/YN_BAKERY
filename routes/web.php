@@ -51,6 +51,35 @@ Route::middleware('auth')->group(function () {
 
 require __DIR__ . '/auth.php';
 
+
+// Customer Routes
+Route::middleware(['auth'])->prefix('customer')->name('customer.')->group(function () {
+    // Keranjang
+    Route::get('/cart', [\App\Http\Controllers\Customer\CartController::class, 'index'])->name('cart.index');
+    Route::post('/cart', [\App\Http\Controllers\Customer\CartController::class, 'store'])->name('cart.store');
+    Route::patch('/cart/{cart}', [\App\Http\Controllers\Customer\CartController::class, 'update'])->name('cart.update');
+    Route::delete('/cart/{cart}', [\App\Http\Controllers\Customer\CartController::class, 'destroy'])->name('cart.destroy');
+
+    // Checkout / Payment
+    Route::get('/checkout', [\App\Http\Controllers\Customer\CheckoutController::class, 'index'])->name('checkout.index');
+    Route::post('/checkout', [\App\Http\Controllers\Customer\CheckoutController::class, 'store'])->name('checkout.store');
+    Route::get('/checkout/{order}/payment', [\App\Http\Controllers\Customer\CheckoutController::class, 'payment'])->name('checkout.payment');
+    Route::post('/checkout/{order}/upload-proof', [\App\Http\Controllers\Customer\CheckoutController::class, 'uploadProof'])->name('checkout.uploadProof');
+
+    // Riwayat Pesanan
+    Route::get('/orders', [\App\Http\Controllers\Customer\OrderController::class, 'index'])->name('orders.index');
+    Route::get('/orders/{order}', [\App\Http\Controllers\Customer\OrderController::class, 'show'])->name('orders.show');
+
+    // Favorit
+    Route::get('/favorites', [\App\Http\Controllers\Customer\FavoriteController::class, 'index'])->name('favorites.index');
+    Route::post('/favorites/{product}', [\App\Http\Controllers\Customer\FavoriteController::class, 'toggle'])->name('favorites.toggle');
+
+    // Profil Customer
+    Route::get('/profile', [\App\Http\Controllers\Customer\CustomerProfileController::class, 'index'])->name('profile.index');
+    Route::put('/profile', [\App\Http\Controllers\Customer\CustomerProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [\App\Http\Controllers\Customer\CustomerProfileController::class, 'updatePassword'])->name('profile.password');
+});
+
 // Cashier Routes
 Route::middleware('auth')->prefix('cashier')->name('cashier.')->group(function () {
     Route::get('/menu', [CashierMenuController::class, 'menu'])->name('menu');
