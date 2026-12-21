@@ -78,10 +78,11 @@
                 @foreach($order->items as $item)
                     <div class="px-6 py-4 flex items-center gap-4">
                         <div class="w-14 h-14 bg-[#EEFED7] rounded-xl flex-shrink-0 flex items-center justify-center overflow-hidden">
-                            @if($item->product && $item->product->image)
-                                <img src="{{ asset(str_replace('\\', '/', $item->product->image)) }}"
+                            @if($item->product && $item->product->image_url)
+                                <img src="{{ $item->product->image_url }}"
                                      alt="{{ $item->product_name }}"
-                                     class="h-full w-full object-cover">
+                                     class="h-full w-full object-cover"
+                                     onerror="this.onerror=null; this.src='{{ asset('images/logoyn.png') }}'; this.className='w-8 h-8 object-contain opacity-70';">
                             @else
                                 <span class="text-xl">🥐</span>
                             @endif

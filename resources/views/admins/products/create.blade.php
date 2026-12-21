@@ -1,7 +1,39 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="bg-[#EEFED7] min-h-screen py-10" x-data="{ imagePreview: null }">
+<div class="bg-[#EEFED7] min-h-screen py-10" x-data="{
+    imagePreview: null,
+    fileName: '',
+    fileError: '',
+    handleFileChange(event) {
+        const file = event.target.files[0];
+        this.fileError = '';
+        if (!file) return;
+        const allowed = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp'];
+        if (!allowed.includes(file.type)) {
+            this.fileError = 'Format file harus JPG, JPEG, PNG, atau WEBP.';
+            event.target.value = '';
+            return;
+        }
+        if (file.size > 2 * 1024 * 1024) {
+            this.fileError = 'Ukuran gambar maksimal 2MB.';
+            event.target.value = '';
+            return;
+        }
+        this.fileName = file.name;
+        const reader = new FileReader();
+        reader.onload = (e) => { this.imagePreview = e.target.result; };
+        reader.readAsDataURL(file);
+    },
+    clearImage() {
+        this.imagePreview = null;
+        this.fileName = '';
+        this.fileError = '';
+        if (this.$refs.imageInput) {
+            this.$refs.imageInput.value = '';
+        }
+    }
+}">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {{-- BREADCRUMB & HEADER --}}
@@ -134,10 +166,11 @@
                             Status Ketersediaan Produk
                         </label>
                         <label class="flex items-center gap-3 p-3 rounded-2xl border border-[#ABCB78]/40 bg-[#EEFED7]/30 hover:bg-[#EEFED7]/60 transition cursor-pointer">
+                            <input type="hidden" name="is_available" value="0">
                             <input type="checkbox"
                                 name="is_available"
                                 value="1"
-                                {{ old('is_available', '1') ? 'checked' : '' }}
+                                {{ old('is_available', '1') == '1' ? 'checked' : '' }}
                                 class="w-5 h-5 rounded-md border-[#ABCB78] text-[#93BC56] focus:ring-[#93BC56]">
                             <div class="flex flex-col">
                                 <span class="text-xs font-bold text-[#486622]">Produk Aktif / Siap Dijual</span>
@@ -178,15 +211,9 @@
                                 <input type="file"
                                     name="image"
                                     id="image"
+                                    x-ref="imageInput"
                                     accept="image/png,image/jpeg,image/jpg,image/webp"
-                                    @change="
-                                        const file = $event.target.files[0];
-                                        if (file) {
-                                            const reader = new FileReader();
-                                            reader.onload = (e) => { imagePreview = e.target.result };
-                                            reader.readAsDataURL(file);
-                                        }
-                                    "
+                                    @change="handleFileChange($event)"
                                     class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
 
                                 <div class="flex flex-col items-center pointer-events-none">
@@ -195,8 +222,10 @@
                                     </div>
                                     <p class="text-xs font-bold text-[#486622]">Klik atau geser foto produk ke sini</p>
                                     <p class="text-[11px] text-gray-500 mt-0.5">Mendukung format JPG, PNG, WEBP (Maksimal 2MB)</p>
+                                    <p x-show="fileName" x-cloak class="text-[11px] font-semibold text-[#486622] mt-2 bg-white px-3 py-1 rounded-full border border-[#ABCB78]/40" x-text="'Terpilih: ' + fileName"></p>
                                 </div>
                             </div>
+                            <p x-show="fileError" x-cloak class="text-xs text-rose-500 font-semibold mt-1.5 flex items-center gap-1" x-text="fileError"></p>
                             @error('image')
                                 <p class="text-xs text-rose-500 font-semibold mt-1.5 flex items-center gap-1">
                                     <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
@@ -208,17 +237,17 @@
                         {{-- Live Preview Box --}}
                         <div class="sm:col-span-1 flex flex-col items-center text-center">
                             <span class="text-[11px] font-bold text-gray-400 mb-2">Preview Foto:</span>
-                            <div class="w-28 h-28 rounded-2xl bg-[#EEFED7] border border-[#ABCB78]/40 overflow-hidden flex items-center justify-center shadow-xs">
-                                <template x-if="imagePreview">
-                                    <img :src="imagePreview" alt="Preview Gambar" class="w-full h-full object-cover">
-                                </template>
-                                <template x-if="!imagePreview">
-                                    <div class="flex flex-col items-center text-[#9ABC6B]">
-                                        <i data-lucide="image" class="w-8 h-8 mb-1 opacity-60"></i>
-                                        <span class="text-[9px] uppercase tracking-wider font-semibold">Belum Ada</span>
-                                    </div>
-                                </template>
+                            <div class="w-28 h-28 rounded-2xl bg-[#EEFED7] border border-[#ABCB78]/40 overflow-hidden flex items-center justify-center shadow-xs relative">
+                                <img x-show="imagePreview" x-cloak :src="imagePreview" alt="Preview Gambar" class="w-full h-full object-cover">
+                                <div x-show="!imagePreview" class="flex flex-col items-center text-[#9ABC6B]">
+                                    <i data-lucide="image" class="w-8 h-8 mb-1 opacity-60"></i>
+                                    <span class="text-[9px] uppercase tracking-wider font-semibold">Belum Ada</span>
+                                </div>
                             </div>
+                            <button type="button" x-show="imagePreview" x-cloak @click="clearImage()"
+                                class="mt-2 text-[11px] font-bold text-rose-500 hover:text-rose-700 transition cursor-pointer">
+                                Hapus Pilihan
+                            </button>
                         </div>
                     </div>
                 </div>

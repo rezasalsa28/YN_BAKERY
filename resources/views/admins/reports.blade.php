@@ -1,16 +1,17 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="bg-[#EEFED7] min-h-screen py-10" x-data="{ selectedOrder: null, isModalOpen: false }">
+<div class="bg-[#EEFED7] min-h-screen py-10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {{-- PRINT ONLY OFFICIAL HEADER --}}
         <div class="hidden print:block mb-8 pb-4 border-b-2 border-gray-800 text-center">
+            <img src="{{ asset('images/logoyn.png') }}" alt="Roemah Roti" class="h-10 mx-auto mb-2 object-contain">
             <h1 class="text-2xl font-serif font-black text-gray-900 tracking-wide uppercase">
                 ROEMAH ROTI &bull; LAPORAN PENJUALAN & TRANSAKSI
             </h1>
             <p class="text-xs text-gray-600 mt-1">
-                Alamat Outlet: Jl. Raya Bakery No. 28 &bull; Kontak: (021) 555-ROTI &bull; Dicetak pada: {{ date('d F Y, H:i') }} WIB
+                Jl. Ps. Mudik No.38, Pasa Gadang, Kec. Padang Sel., Kota Padang, Sumatera Barat 25213 &bull; Telp/WA: +62 821-3484-0011 &bull; Dicetak pada: {{ date('d F Y, H:i') }} WIB
             </p>
             <p class="text-xs text-gray-500 mt-0.5">
                 Periode Laporan: {{ $filters['start_date'] ? Carbon\Carbon::parse($filters['start_date'])->format('d/m/Y') : 'Awal' }} s/d {{ $filters['end_date'] ? Carbon\Carbon::parse($filters['end_date'])->format('d/m/Y') : 'Hari Ini' }}
@@ -34,7 +35,7 @@
                 </h1>
 
                 <p class="text-gray-600 mt-1 text-sm">
-                    Pantau grafik omzet, filter data transaksi per periode, cetak laporan resmi, atau ekspor data ke Excel.
+                    Pantau grafik omzet, filter data transaksi per periode, serta cetak laporan resmi maupun struk transaksi.
                 </p>
             </div>
 
@@ -47,17 +48,10 @@
 
                 {{-- CETAK LAPORAN BUTTON --}}
                 <button type="button" onclick="window.print()"
-                    class="px-5 py-2.5 rounded-full bg-white border border-[#486622] text-[#486622] font-bold text-xs hover:bg-[#EEFED7] transition inline-flex items-center gap-2 shadow-xs cursor-pointer">
-                    <i data-lucide="printer" class="w-4 h-4 text-[#93BC56]"></i>
+                    class="px-5 py-2.5 rounded-full bg-[#93BC56] hover:bg-[#7D9F48] text-white font-bold text-xs transition inline-flex items-center gap-2 shadow-xs cursor-pointer">
+                    <i data-lucide="printer" class="w-4 h-4"></i>
                     <span>Cetak Laporan</span>
                 </button>
-
-                {{-- EXPORT CSV BUTTON --}}
-                <a href="{{ route('admin.reports.export', request()->query()) }}"
-                    class="px-5 py-2.5 rounded-full bg-[#ABCB78] hover:bg-[#93BC56] text-white font-bold text-xs shadow-xs transition inline-flex items-center gap-2">
-                    <i data-lucide="download" class="w-4 h-4"></i>
-                    <span>Export CSV</span>
-                </a>
             </div>
         </div>
 
@@ -344,13 +338,13 @@
                                     @endif
                                 </td>
 
-                                {{-- 8. Aksi Detail --}}
+                                {{-- 8. Aksi Cetak Struk (Preview dulu sebelum print) --}}
                                 <td class="py-4 px-5 text-center whitespace-nowrap print:hidden">
                                     <button type="button"
-                                        @click="selectedOrder = {{ json_encode($order) }}; isModalOpen = true"
-                                        class="px-4 py-1.5 rounded-full bg-[#EEFED7] text-[#486622] hover:bg-[#93BC56] hover:text-white border border-[#ABCB78] font-bold text-xs transition shadow-xs inline-flex items-center gap-1 cursor-pointer">
-                                        <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-                                        Detail Struk
+                                        onclick='window.openReceiptModal(@json($order))'
+                                        class="px-4 py-1.5 rounded-full bg-[#EEFED7] text-[#486622] hover:bg-[#93BC56] hover:text-white border border-[#ABCB78] font-bold text-xs transition shadow-xs inline-flex items-center gap-1.5 cursor-pointer">
+                                        <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                                        Cetak Struk
                                     </button>
                                 </td>
                             </tr>
@@ -381,124 +375,7 @@
 
     </div>
 
-    {{-- MODAL DETAIL STRUK TRANSAKSI (ITEMIZED RECEIPT) --}}
-    <div x-show="isModalOpen"
-         x-cloak
-         x-transition:enter="transition ease-out duration-200"
-         x-transition:enter-start="opacity-0"
-         x-transition:enter-end="opacity-100"
-         x-transition:leave="transition ease-in duration-150"
-         x-transition:leave-start="opacity-100"
-         x-transition:leave-end="opacity-0"
-         class="fixed inset-0 z-50 overflow-y-auto bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 print:hidden">
-
-        <div @click.away="isModalOpen = false"
-             x-show="isModalOpen"
-             class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border border-[#ABCB78]/40 overflow-hidden">
-
-            {{-- Modal Header --}}
-            <div class="bg-[#EEFED7] px-6 py-5 border-b border-[#ABCB78]/30 flex items-center justify-between">
-                <div>
-                    <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#9ABC6B]">
-                        STRUK PEMBELIAN &bull; ROEMAH ROTI
-                    </span>
-                    <h3 class="text-xl font-black text-[#486622] font-mono mt-0.5" x-text="selectedOrder?.invoice_code"></h3>
-                </div>
-
-                <button @click="isModalOpen = false" class="w-8 h-8 rounded-full bg-white/80 hover:bg-white text-gray-500 hover:text-gray-800 flex items-center justify-center border border-[#ABCB78]/30 transition">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-
-            {{-- Modal Body --}}
-            <div class="p-6 max-h-[70vh] overflow-y-auto space-y-5">
-                <div class="grid grid-cols-2 gap-4 bg-[#EEFED7]/40 p-4 rounded-2xl border border-[#ABCB78]/25 text-xs">
-                    <div>
-                        <span class="text-gray-500 block">Nama Pelanggan:</span>
-                        <span class="font-bold text-gray-800 text-sm" x-text="selectedOrder?.customer_name"></span>
-                        <span class="text-gray-500 block mt-0.5" x-text="selectedOrder?.customer_phone || '-'"></span>
-                    </div>
-
-                    <div>
-                        <span class="text-gray-500 block">Waktu Transaksi:</span>
-                        <span class="font-semibold text-gray-800" x-text="selectedOrder?.datetime"></span>
-                        <div class="mt-1">
-                            <span class="font-semibold text-gray-500">Metode: </span>
-                            <span class="font-bold text-[#486622]" x-text="selectedOrder?.payment_method"></span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="flex items-center justify-between text-xs px-1">
-                    <span class="text-gray-500">Status Pembayaran / Pesanan:</span>
-                    <span class="px-3 py-1 rounded-full font-bold uppercase text-[11px]"
-                          :class="{
-                              'bg-[#EEFED7] text-[#486622] border border-[#ABCB78]': selectedOrder?.status === 'Selesai',
-                              'bg-sky-50 text-sky-700 border border-sky-200': selectedOrder?.status === 'Diproses',
-                              'bg-rose-50 text-rose-700 border border-rose-200': selectedOrder?.status === 'Dibatalkan'
-                          }"
-                          x-text="selectedOrder?.status"></span>
-                </div>
-
-                {{-- Itemized Table --}}
-                <div>
-                    <h4 class="text-xs font-bold uppercase text-[#486622] tracking-wider mb-2">
-                        Rincian Item Produk Roemah Roti
-                    </h4>
-
-                    <div class="border border-[#ABCB78]/30 rounded-2xl overflow-hidden">
-                        <table class="w-full text-xs text-left">
-                            <thead class="bg-[#EEFED7]/60 text-[#486622] border-b border-[#ABCB78]/25 font-bold uppercase">
-                                <tr>
-                                    <th class="py-2.5 px-3">Nama Produk</th>
-                                    <th class="py-2.5 px-3 text-center">Qty</th>
-                                    <th class="py-2.5 px-3 text-right">Harga Satuan</th>
-                                    <th class="py-2.5 px-3 text-right">Subtotal</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-gray-100">
-                                <template x-for="(item, idx) in selectedOrder?.items" :key="idx">
-                                    <tr class="hover:bg-[#EEFED7]/20">
-                                        <td class="py-2.5 px-3 font-semibold text-gray-800" x-text="item.name"></td>
-                                        <td class="py-2.5 px-3 text-center font-bold text-[#486622]" x-text="'x' + item.qty"></td>
-                                        <td class="py-2.5 px-3 text-right text-gray-600" x-text="'Rp ' + (item.price).toLocaleString('id-ID')"></td>
-                                        <td class="py-2.5 px-3 text-right font-bold text-gray-900" x-text="'Rp ' + (item.subtotal).toLocaleString('id-ID')"></td>
-                                    </tr>
-                                </template>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                {{-- Catatan --}}
-                <div x-show="selectedOrder?.notes" class="bg-gray-50 p-3 rounded-xl border border-gray-200 text-xs text-gray-600">
-                    <span class="font-bold text-gray-700 block mb-0.5">Catatan Khusus:</span>
-                    <p x-text="selectedOrder?.notes"></p>
-                </div>
-
-                {{-- Total Calculation --}}
-                <div class="border-t border-[#ABCB78]/30 pt-4 space-y-1.5 text-xs">
-                    <div class="flex justify-between text-base font-black text-[#486622] pt-2 border-t border-dashed border-[#ABCB78]/40">
-                        <span>Grand Total:</span>
-                        <span x-text="'Rp ' + (selectedOrder?.total_amount || 0).toLocaleString('id-ID')"></span>
-                    </div>
-                </div>
-            </div>
-
-            {{-- Modal Footer --}}
-            <div class="bg-gray-50 px-6 py-4 border-t border-gray-100 flex items-center justify-between">
-                <button type="button" onclick="window.print()" class="text-xs font-semibold text-[#486622] hover:text-[#93BC56] flex items-center gap-1.5">
-                    <i data-lucide="printer" class="w-4 h-4"></i>
-                    Cetak Struk Ini
-                </button>
-
-                <button @click="isModalOpen = false" class="px-5 py-2 rounded-full bg-[#ABCB78] text-white font-bold text-xs hover:bg-[#93BC56] transition shadow-xs">
-                    Tutup
-                </button>
-            </div>
-
-        </div>
-    </div>
+    @include('partials.receipt-modal')
 </div>
 @endsection
 

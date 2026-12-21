@@ -54,10 +54,11 @@
                                 hover:shadow-lg transition">
                         <a href="{{ route('customer.products.show', $product->slug) }}">
                             <div class="h-48 bg-[#F3E8D8] flex items-center justify-center overflow-hidden">
-                                @if($product->image)
-                                    <img src="{{ asset('storage/' . $product->image) }}"
+                                @if($product->image_url)
+                                    <img src="{{ $product->image_url }}"
                                          alt="{{ $product->name }}"
-                                         class="h-full w-full object-cover group-hover:scale-105 transition duration-300">
+                                         class="h-full w-full object-cover group-hover:scale-105 transition duration-300"
+                                         onerror="this.onerror=null; this.src='{{ asset('images/logoyn.png') }}'; this.className='w-20 h-20 object-contain opacity-70';">
                                 @else
                                     <span class="text-5xl">🧁</span>
                                 @endif

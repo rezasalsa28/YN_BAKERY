@@ -36,10 +36,11 @@
                         </form>
 
                         <div class="h-44 bg-[#EEFED7] flex items-center justify-center overflow-hidden">
-                            @if($fav->product->image)
-                                <img src="{{ asset(str_replace('\\', '/', $fav->product->image)) }}"
+                            @if($fav->product->image_url)
+                                <img src="{{ $fav->product->image_url }}"
                                      alt="{{ $fav->product->name }}"
-                                     class="h-full w-full object-cover group-hover:scale-105 transition duration-300">
+                                     class="h-full w-full object-cover group-hover:scale-105 transition duration-300"
+                                     onerror="this.onerror=null; this.src='{{ asset('images/logoyn.png') }}'; this.className='w-16 h-16 object-contain opacity-70';">
                             @else
                                 <span class="text-4xl">🥐</span>
                             @endif

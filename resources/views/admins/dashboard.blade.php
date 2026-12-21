@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="bg-[#EEFED7] min-h-screen py-10" x-data="{ selectedOrder: null, isModalOpen: false }">
+<div class="bg-[#EEFED7] min-h-screen py-10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {{-- BRAND HEADER & GREETINGS --}}
@@ -21,7 +21,13 @@
                 </p>
             </div>
 
-            <div class="flex items-center gap-2 sm:gap-3">
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <a href="{{ route('cashier.menu') }}"
+                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white border border-[#ABCB78] text-[#486622] font-bold text-xs hover:bg-[#EEFED7] transition shadow-xs">
+                    <i data-lucide="shopping-cart" class="w-4 h-4 text-[#93BC56]"></i>
+                    <span>Kasir POS</span>
+                </a>
+
                 <a href="{{ route('admin.products.index') }}"
                     class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white border border-[#ABCB78] text-[#486622] font-bold text-xs hover:bg-[#EEFED7] transition shadow-xs">
                     <i data-lucide="package" class="w-4 h-4 text-[#93BC56]"></i>
@@ -219,7 +225,7 @@
                             <p class="text-xs text-[#9ABC6B]">Varian roti & pastry dengan volume penjualan tertinggi</p>
                         </div>
 
-                        <a href="{{ route('admin.products.index') }}" class="text-xs font-bold text-[#93BC56] hover:text-[#486622] transition">
+                        <a href="{{ route('admin.top-products') }}" class="text-xs font-bold text-[#93BC56] hover:text-[#486622] transition">
                             Lihat Semua
                         </a>
                     </div>
@@ -237,7 +243,7 @@
                                     {{-- Thumbnail --}}
                                     <div class="w-11 h-11 rounded-xl bg-white border border-[#ABCB78]/30 overflow-hidden shrink-0 flex items-center justify-center">
                                         @php
-                                            $topImg = !empty($item['image']) ? (str_starts_with($item['image'], 'http') ? $item['image'] : (str_starts_with($item['image'], 'images/') ? asset($item['image']) : asset('storage/' . ltrim($item['image'], '/')))) : null;
+                                            $topImg = \App\Models\Product::resolveImageUrl($item['image'] ?? null);
                                         @endphp
                                         @if ($topImg)
                                             <img src="{{ $topImg }}" alt="{{ $item['name'] }}" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='{{ asset('images/logoyn.png') }}'; this.className='w-6 h-6 object-contain opacity-70';">
@@ -293,7 +299,7 @@
                                 <div class="flex items-center gap-3">
                                     <div class="w-11 h-11 rounded-xl bg-white border border-gray-200 overflow-hidden shrink-0 flex items-center justify-center">
                                         @php
-                                            $lowImg = !empty($prod['image']) ? (str_starts_with($prod['image'], 'http') ? $prod['image'] : (str_starts_with($prod['image'], 'images/') ? asset($prod['image']) : asset('storage/' . ltrim($prod['image'], '/')))) : null;
+                                            $lowImg = \App\Models\Product::resolveImageUrl($prod['image'] ?? null);
                                         @endphp
                                         @if ($lowImg)
                                             <img src="{{ $lowImg }}" alt="{{ $prod['name'] }}" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='{{ asset('images/logoyn.png') }}'; this.className='w-6 h-6 object-contain opacity-70';">
@@ -338,9 +344,6 @@
 
                 <div class="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-xs">
                     <span class="text-gray-400">Total etalase: {{ $inventoryStats['total_products'] ?? 0 }} produk</span>
-                    <a href="{{ route('admin.products.index', ['status' => 'low_stock']) }}" class="font-bold text-[#486622] hover:text-[#93BC56] inline-flex items-center gap-1">
-                        Buka Filter Stok Menipis &rarr;
-                    </a>
                 </div>
             </div>
 
@@ -401,14 +404,14 @@
                 </a>
 
                 {{-- 4. Mode Kasir --}}
-                <a href="{{ route('cashier.menu') }}" target="_blank"
+                <a href="{{ route('cashier.menu') }}"
                     class="border border-[#ABCB78]/30 hover:border-[#93BC56] hover:bg-[#EEFED7]/40 rounded-2xl p-5 transition group relative">
                     <div class="w-10 h-10 rounded-xl bg-[#EEFED7] border border-[#ABCB78]/30 flex items-center justify-center mb-3 text-[#93BC56] group-hover:bg-[#93BC56] group-hover:text-white transition">
                         <i data-lucide="shopping-cart" class="w-5 h-5"></i>
                     </div>
                     <h3 class="font-bold text-xs text-[#486622] group-hover:text-gray-900 transition flex items-center justify-between">
                         <span>Buka Kasir POS</span>
-                        <i data-lucide="external-link" class="w-3.5 h-3.5 text-gray-400"></i>
+                        <i data-lucide="arrow-right" class="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-transform group-hover:translate-x-1"></i>
                     </h3>
                     <p class="text-[11px] text-gray-500 mt-1">Layar transaksi kasir toko</p>
                 </a>
@@ -504,10 +507,10 @@
 
                                 <td class="py-3.5 px-4 text-center whitespace-nowrap">
                                     <button type="button"
-                                        @click="selectedOrder = {{ json_encode($order) }}; isModalOpen = true"
+                                        onclick='window.openReceiptModal(@json($order))'
                                         class="px-3.5 py-1.5 rounded-full bg-[#EEFED7] text-[#486622] hover:bg-[#93BC56] hover:text-white border border-[#ABCB78] font-bold text-xs transition inline-flex items-center gap-1 cursor-pointer">
-                                        <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-                                        Detail
+                                        <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                                        Struk
                                     </button>
                                 </td>
                             </tr>
@@ -525,131 +528,14 @@
             <div class="mt-6 pt-4 border-t border-[#ABCB78]/20 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-500">
                 <p>Menampilkan 5 aktivitas pesanan terbaru.</p>
                 <a href="{{ route('admin.reports') }}" class="font-bold text-[#486622] hover:text-[#93BC56] inline-flex items-center gap-1">
-                    Buka Riwayat Lengkap & Ekspor Data &rarr;
+                    Buka Riwayat Lengkap Laporan &rarr;
                 </a>
             </div>
         </div>
 
     </div>
 
-    {{-- MODAL DETAIL STRUK TRANSAKSI (ITEMIZED RECEIPT) --}}
-    <div x-show="isModalOpen"
-         x-cloak
-         x-transition:enter="transition ease-out duration-200"
-         x-transition:enter-start="opacity-0"
-         x-transition:enter-end="opacity-100"
-         x-transition:leave="transition ease-in duration-150"
-         x-transition:leave-start="opacity-100"
-         x-transition:leave-end="opacity-0"
-         class="fixed inset-0 z-50 overflow-y-auto bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
-
-        <div @click.away="isModalOpen = false"
-             x-show="isModalOpen"
-             class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border border-[#ABCB78]/40 overflow-hidden">
-
-            {{-- Modal Header --}}
-            <div class="bg-[#EEFED7] px-6 py-5 border-b border-[#ABCB78]/30 flex items-center justify-between">
-                <div>
-                    <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#9ABC6B]">
-                        STRUK RINCIAN TRANSAKSI &bull; ROEMAH ROTI
-                    </span>
-                    <h3 class="text-xl font-black text-[#486622] font-mono mt-0.5" x-text="selectedOrder?.invoice_code"></h3>
-                </div>
-
-                <button @click="isModalOpen = false" class="w-8 h-8 rounded-full bg-white/80 hover:bg-white text-gray-500 hover:text-gray-800 flex items-center justify-center border border-[#ABCB78]/30 transition">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-
-            {{-- Modal Body --}}
-            <div class="p-6 max-h-[70vh] overflow-y-auto space-y-5">
-                <div class="grid grid-cols-2 gap-4 bg-[#EEFED7]/40 p-4 rounded-2xl border border-[#ABCB78]/25 text-xs">
-                    <div>
-                        <span class="text-gray-500 block">Nama Pelanggan:</span>
-                        <span class="font-bold text-gray-800 text-sm" x-text="selectedOrder?.customer_name"></span>
-                        <span class="text-gray-500 block mt-0.5" x-text="selectedOrder?.customer_phone || '-'"></span>
-                    </div>
-
-                    <div>
-                        <span class="text-gray-500 block">Waktu Pembelian:</span>
-                        <span class="font-semibold text-gray-800" x-text="selectedOrder?.datetime"></span>
-                        <div class="mt-1">
-                            <span class="font-semibold text-gray-500">Metode: </span>
-                            <span class="font-bold text-[#486622]" x-text="selectedOrder?.payment_method"></span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="flex items-center justify-between text-xs px-1">
-                    <span class="text-gray-500">Status Pembayaran / Pesanan:</span>
-                    <span class="px-3 py-1 rounded-full font-bold uppercase text-[11px]"
-                          :class="{
-                              'bg-[#EEFED7] text-[#486622] border border-[#ABCB78]': selectedOrder?.status === 'Selesai',
-                              'bg-sky-50 text-sky-700 border border-sky-200': selectedOrder?.status === 'Diproses',
-                              'bg-rose-50 text-rose-700 border border-rose-200': selectedOrder?.status === 'Dibatalkan'
-                          }"
-                          x-text="selectedOrder?.status"></span>
-                </div>
-
-                {{-- Itemized Table --}}
-                <div>
-                    <h4 class="text-xs font-bold uppercase text-[#486622] tracking-wider mb-2">
-                        Rincian Item Produk Roemah Roti
-                    </h4>
-
-                    <div class="border border-[#ABCB78]/30 rounded-2xl overflow-hidden">
-                        <table class="w-full text-xs text-left">
-                            <thead class="bg-[#EEFED7]/60 text-[#486622] border-b border-[#ABCB78]/25 font-bold uppercase">
-                                <tr>
-                                    <th class="py-2.5 px-3">Nama Produk</th>
-                                    <th class="py-2.5 px-3 text-center">Qty</th>
-                                    <th class="py-2.5 px-3 text-right">Harga Satuan</th>
-                                    <th class="py-2.5 px-3 text-right">Subtotal</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-gray-100">
-                                <template x-for="(item, idx) in selectedOrder?.items" :key="idx">
-                                    <tr class="hover:bg-[#EEFED7]/20">
-                                        <td class="py-2.5 px-3 font-semibold text-gray-800" x-text="item.name"></td>
-                                        <td class="py-2.5 px-3 text-center font-bold text-[#486622]" x-text="'x' + item.qty"></td>
-                                        <td class="py-2.5 px-3 text-right text-gray-600" x-text="'Rp ' + (item.price).toLocaleString('id-ID')"></td>
-                                        <td class="py-2.5 px-3 text-right font-bold text-gray-900" x-text="'Rp ' + (item.subtotal).toLocaleString('id-ID')"></td>
-                                    </tr>
-                                </template>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                {{-- Catatan --}}
-                <div x-show="selectedOrder?.notes" class="bg-gray-50 p-3 rounded-xl border border-gray-200 text-xs text-gray-600">
-                    <span class="font-bold text-gray-700 block mb-0.5">Catatan Khusus:</span>
-                    <p x-text="selectedOrder?.notes"></p>
-                </div>
-
-                {{-- Grand Total --}}
-                <div class="border-t border-[#ABCB78]/30 pt-4 space-y-1.5 text-xs">
-                    <div class="flex justify-between text-base font-black text-[#486622] pt-2 border-t border-dashed border-[#ABCB78]/40">
-                        <span>Grand Total:</span>
-                        <span x-text="'Rp ' + (selectedOrder?.total_amount || 0).toLocaleString('id-ID')"></span>
-                    </div>
-                </div>
-            </div>
-
-            {{-- Modal Footer --}}
-            <div class="bg-gray-50 px-6 py-4 border-t border-gray-100 flex items-center justify-between">
-                <button type="button" onclick="window.print()" class="text-xs font-semibold text-[#486622] hover:text-[#93BC56] flex items-center gap-1.5">
-                    <i data-lucide="printer" class="w-4 h-4"></i>
-                    Cetak Struk
-                </button>
-
-                <button @click="isModalOpen = false" class="px-5 py-2 rounded-full bg-[#ABCB78] text-white font-bold text-xs hover:bg-[#93BC56] transition shadow-xs">
-                    Tutup
-                </button>
-            </div>
-
-        </div>
-    </div>
+    @include('partials.receipt-modal')
 </div>
 @endsection
 

@@ -1,7 +1,52 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="bg-[#EEFED7] min-h-screen py-10" x-data="{ imagePreview: '{{ $product->image_url ?? '' }}' }">
+<div class="bg-[#EEFED7] min-h-screen py-10" x-data="{
+    initialImage: @js($product->image_url ?? ''),
+    imagePreview: @js($product->image_url ?? ''),
+    fileName: '',
+    fileError: '',
+    removeImage: false,
+    handleFileChange(event) {
+        const file = event.target.files[0];
+        this.fileError = '';
+        if (!file) return;
+        const allowed = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp'];
+        if (!allowed.includes(file.type)) {
+            this.fileError = 'Format file harus JPG, JPEG, PNG, atau WEBP.';
+            event.target.value = '';
+            return;
+        }
+        if (file.size > 2 * 1024 * 1024) {
+            this.fileError = 'Ukuran gambar maksimal 2MB.';
+            event.target.value = '';
+            return;
+        }
+        this.removeImage = false;
+        this.fileName = file.name;
+        const reader = new FileReader();
+        reader.onload = (e) => { this.imagePreview = e.target.result; };
+        reader.readAsDataURL(file);
+    },
+    resetNewImage() {
+        this.imagePreview = this.initialImage;
+        this.fileName = '';
+        this.fileError = '';
+        this.removeImage = false;
+        if (this.$refs.imageInput) {
+            this.$refs.imageInput.value = '';
+        }
+    },
+    markRemoveImage() {
+        this.imagePreview = '';
+        this.fileName = '';
+        this.fileError = '';
+        this.removeImage = true;
+        if (this.$refs.imageInput) {
+            this.$refs.imageInput.value = '';
+        }
+    }
+}">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {{-- BREADCRUMB & HEADER --}}
@@ -142,6 +187,7 @@
                             Status Ketersediaan Produk
                         </label>
                         <label class="flex items-center gap-3 p-3 rounded-2xl border border-[#ABCB78]/40 bg-[#EEFED7]/30 hover:bg-[#EEFED7]/60 transition cursor-pointer">
+                            <input type="hidden" name="is_available" value="0">
                             <input type="checkbox"
                                 name="is_available"
                                 value="1"
@@ -182,19 +228,14 @@
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
                         {{-- Dropzone / File Picker --}}
                         <div class="sm:col-span-2">
+                            <input type="hidden" name="remove_image" :value="removeImage ? '1' : '0'">
                             <div class="border-2 border-dashed border-[#ABCB78] hover:border-[#93BC56] rounded-2xl p-6 text-center bg-[#EEFED7]/20 transition relative">
                                 <input type="file"
                                     name="image"
                                     id="image"
+                                    x-ref="imageInput"
                                     accept="image/png,image/jpeg,image/jpg,image/webp"
-                                    @change="
-                                        const file = $event.target.files[0];
-                                        if (file) {
-                                            const reader = new FileReader();
-                                            reader.onload = (e) => { imagePreview = e.target.result };
-                                            reader.readAsDataURL(file);
-                                        }
-                                    "
+                                    @change="handleFileChange($event)"
                                     class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
 
                                 <div class="flex flex-col items-center pointer-events-none">
@@ -202,9 +243,11 @@
                                         <i data-lucide="image-up" class="w-6 h-6"></i>
                                     </div>
                                     <p class="text-xs font-bold text-[#486622]">Klik untuk mengunggah foto baru</p>
-                                    <p class="text-[11px] text-gray-500 mt-0.5">Biarkan kosong jika tidak ingin mengubah foto yang ada</p>
+                                    <p class="text-[11px] text-gray-500 mt-0.5">Mendukung JPG, PNG, WEBP (Maks 2MB). Biarkan kosong jika tidak ingin mengubah foto.</p>
+                                    <p x-show="fileName" x-cloak class="text-[11px] font-semibold text-[#486622] mt-2 bg-white px-3 py-1 rounded-full border border-[#ABCB78]/40" x-text="'Foto baru: ' + fileName"></p>
                                 </div>
                             </div>
+                            <p x-show="fileError" x-cloak class="text-xs text-rose-500 font-semibold mt-1.5 flex items-center gap-1" x-text="fileError"></p>
                             @error('image')
                                 <p class="text-xs text-rose-500 font-semibold mt-1.5 flex items-center gap-1">
                                     <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
@@ -217,15 +260,22 @@
                         <div class="sm:col-span-1 flex flex-col items-center text-center">
                             <span class="text-[11px] font-bold text-gray-400 mb-2">Foto Saat Ini / Preview:</span>
                             <div class="w-28 h-28 rounded-2xl bg-[#EEFED7] border border-[#ABCB78]/40 overflow-hidden flex items-center justify-center shadow-xs">
-                                <template x-if="imagePreview">
-                                    <img :src="imagePreview" alt="Foto Produk" class="w-full h-full object-cover">
-                                </template>
-                                <template x-if="!imagePreview">
-                                    <div class="flex flex-col items-center text-[#9ABC6B]">
-                                        <i data-lucide="cake" class="w-8 h-8 mb-1 opacity-60"></i>
-                                        <span class="text-[9px] uppercase tracking-wider font-semibold">Default</span>
-                                    </div>
-                                </template>
+                                <img x-show="imagePreview" x-cloak :src="imagePreview" alt="Foto Produk" class="w-full h-full object-cover"
+                                     x-on:error="imagePreview = ''">
+                                <div x-show="!imagePreview" class="flex flex-col items-center text-[#9ABC6B]">
+                                    <i data-lucide="cake" class="w-8 h-8 mb-1 opacity-60"></i>
+                                    <span class="text-[9px] uppercase tracking-wider font-semibold">Belum Ada</span>
+                                </div>
+                            </div>
+                            <div class="mt-2 flex items-center gap-2">
+                                <button type="button" x-show="fileName || removeImage" x-cloak @click="resetNewImage()"
+                                    class="text-[11px] font-bold text-[#486622] hover:text-[#93BC56] transition cursor-pointer">
+                                    Kembalikan Foto
+                                </button>
+                                <button type="button" x-show="imagePreview && !fileName" x-cloak @click="markRemoveImage()"
+                                    class="text-[11px] font-bold text-rose-500 hover:text-rose-700 transition cursor-pointer">
+                                    Hapus Foto
+                                </button>
                             </div>
                         </div>
                     </div>

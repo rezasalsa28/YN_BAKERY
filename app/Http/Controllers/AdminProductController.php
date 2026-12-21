@@ -7,7 +7,9 @@ use App\Models\CashierOrderItem;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class AdminProductController extends Controller
 {
@@ -149,14 +151,24 @@ class AdminProductController extends Controller
             'image.max' => 'Ukuran gambar maksimal adalah 2MB.',
         ]);
 
+        $isAvailable = $request->boolean('is_available', true);
+
         $data = [
             'name' => $validated['name'],
             'category_id' => $validated['category_id'],
             'price' => $validated['price'],
             'stock' => $validated['stock'],
             'description' => $validated['description'] ?? null,
-            'is_available' => $request->boolean('is_available', true),
+            'is_available' => $isAvailable,
         ];
+
+        if (Schema::hasColumn('products', 'slug')) {
+            $data['slug'] = $this->generateUniqueSlug($validated['name']);
+        }
+
+        if (Schema::hasColumn('products', 'is_active')) {
+            $data['is_active'] = $isAvailable;
+        }
 
         if ($request->hasFile('image')) {
             $imagePath = $request->file('image')->store('products', 'public');
@@ -230,21 +242,32 @@ class AdminProductController extends Controller
             'image.max' => 'Ukuran gambar maksimal adalah 2MB.',
         ]);
 
+        $isAvailable = $request->boolean('is_available');
+
         $data = [
             'name' => $validated['name'],
             'category_id' => $validated['category_id'],
             'price' => $validated['price'],
             'stock' => $validated['stock'],
             'description' => $validated['description'] ?? null,
-            'is_available' => $request->boolean('is_available'),
+            'is_available' => $isAvailable,
         ];
 
-        if ($request->hasFile('image')) {
-            // Delete old image if it exists in storage
-            if ($product->image && Storage::disk('public')->exists($product->image)) {
-                Storage::disk('public')->delete($product->image);
-            }
+        if (Schema::hasColumn('products', 'slug') && (empty($product->slug) || $product->name !== $validated['name'])) {
+            $data['slug'] = $this->generateUniqueSlug($validated['name'], $product->id);
+        }
 
+        if (Schema::hasColumn('products', 'is_active')) {
+            $data['is_active'] = $isAvailable;
+        }
+
+        if ($request->boolean('remove_image') && !$request->hasFile('image')) {
+            $this->deleteStoredImage($product->image);
+            $data['image'] = null;
+        }
+
+        if ($request->hasFile('image')) {
+            $this->deleteStoredImage($product->image);
             $imagePath = $request->file('image')->store('products', 'public');
             $data['image'] = $imagePath;
         }
@@ -265,9 +288,7 @@ class AdminProductController extends Controller
         $productName = $product->name;
 
         // Delete image file if exists in storage
-        if ($product->image && Storage::disk('public')->exists($product->image)) {
-            Storage::disk('public')->delete($product->image);
-        }
+        $this->deleteStoredImage($product->image);
 
         $product->delete();
 
@@ -283,10 +304,53 @@ class AdminProductController extends Controller
         $this->checkAdmin();
 
         $product->is_available = !$product->is_available;
+        if (Schema::hasColumn('products', 'is_active')) {
+            $product->is_active = $product->is_available;
+        }
         $product->save();
 
         $statusLabel = $product->is_available ? 'Aktif / Tersedia' : 'Nonaktif / Habis Stok';
 
         return redirect()->back()->with('success', 'Status ketersediaan "' . $product->name . '" diubah menjadi: ' . $statusLabel);
+    }
+
+    /**
+     * Generate a unique slug for the product.
+     */
+    private function generateUniqueSlug(string $name, ?int $ignoreId = null): string
+    {
+        $baseSlug = Str::slug($name) ?: 'produk-roemah-roti';
+        $slug = $baseSlug;
+        $counter = 2;
+
+        while (
+            Product::where('slug', $slug)
+                ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
+                ->exists()
+        ) {
+            $slug = $baseSlug . '-' . $counter;
+            $counter++;
+        }
+
+        return $slug;
+    }
+
+    /**
+     * Delete a product image from public storage disk without touching legacy public/images assets.
+     */
+    private function deleteStoredImage(?string $image): void
+    {
+        if (empty($image)) {
+            return;
+        }
+
+        $normalized = ltrim(str_replace('\\', '/', $image), '/');
+        if (str_starts_with($normalized, 'storage/')) {
+            $normalized = substr($normalized, 8);
+        }
+
+        if ($normalized !== '' && !str_starts_with($normalized, 'images/') && Storage::disk('public')->exists($normalized)) {
+            Storage::disk('public')->delete($normalized);
+        }
     }
 }

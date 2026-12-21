@@ -18,10 +18,11 @@
             {{-- Image --}}
             <div class="bg-white rounded-2xl border border-[#E8DCCE] overflow-hidden">
                 <div class="h-80 md:h-[450px] bg-[#F3E8D8] flex items-center justify-center">
-                    @if($product->image)
-                        <img src="{{ asset('storage/' . $product->image) }}"
+                    @if($product->image_url)
+                        <img src="{{ $product->image_url }}"
                              alt="{{ $product->name }}"
-                             class="h-full w-full object-cover">
+                             class="h-full w-full object-cover"
+                             onerror="this.onerror=null; this.src='{{ asset('images/logoyn.png') }}'; this.className='w-28 h-28 object-contain opacity-70';">
                     @else
                         <span class="text-8xl">🧁</span>
                     @endif
@@ -126,10 +127,11 @@
                        class="group bg-white rounded-xl border border-[#E8DCCE] overflow-hidden
                               hover:shadow-lg transition">
                         <div class="h-40 bg-[#F3E8D8] flex items-center justify-center">
-                            @if($item->image)
-                                <img src="{{ asset('storage/' . $item->image) }}"
+                            @if($item->image_url)
+                                <img src="{{ $item->image_url }}"
                                      alt="{{ $item->name }}"
-                                     class="h-full w-full object-cover">
+                                     class="h-full w-full object-cover"
+                                     onerror="this.onerror=null; this.src='{{ asset('images/logoyn.png') }}'; this.className='w-16 h-16 object-contain opacity-70';">
                             @else
                                 <span class="text-3xl">🧁</span>
                             @endif

@@ -11,7 +11,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DashboardController extends Controller
 {
@@ -171,90 +170,25 @@ class DashboardController extends Controller
     }
 
     /**
-     * Export reports as CSV.
+     * Display full list of Top-Selling Products only (for Admin/Owner).
      */
-    public function exportReports(Request $request): StreamedResponse
+    public function topProducts()
     {
         $user = Auth::user();
         if ($user->role !== 'owner') {
             abort(403, 'Akses khusus Administrator Roemah Roti.');
         }
 
-        $allOrders = $this->getAllOrders();
+        $topSellingProducts = $this->getTopSellingProducts(null, true);
 
-        $startDate = $request->query('start_date');
-        $endDate = $request->query('end_date');
-        $status = $request->query('status', 'Semua');
-        $search = trim($request->query('search', ''));
-
-        $filteredOrders = collect($allOrders)->filter(function ($order) use ($startDate, $endDate, $status, $search) {
-            if ($status && $status !== 'Semua' && strtolower($order['status']) !== strtolower($status)) {
-                return false;
-            }
-            $orderDate = substr($order['datetime'], 0, 10);
-            if ($startDate && $orderDate < $startDate) {
-                return false;
-            }
-            if ($endDate && $orderDate > $endDate) {
-                return false;
-            }
-            if ($search !== '') {
-                $query = strtolower($search);
-                $matchInvoice = str_contains(strtolower($order['invoice_code']), $query);
-                $matchCustomer = str_contains(strtolower($order['customer_name']), $query);
-                if (!$matchInvoice && !$matchCustomer) {
-                    return false;
-                }
-            }
-            return true;
-        })->values();
-
-        $fileName = 'Laporan_Penjualan_Roemah_Roti_' . date('Ymd_His') . '.csv';
-
-        $headers = [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => "attachment; filename=\"{$fileName}\"",
-            'Pragma' => 'no-cache',
-            'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
-            'Expires' => '0',
+        $summary = [
+            'total_products' => count($topSellingProducts),
+            'total_qty_sold' => collect($topSellingProducts)->sum('total_qty'),
+            'total_revenue' => collect($topSellingProducts)->sum('total_revenue'),
+            'best_product' => $topSellingProducts[0]['name'] ?? '-',
         ];
 
-        $callback = function () use ($filteredOrders) {
-            $handle = fopen('php://output', 'w');
-            fputs($handle, "\xEF\xBB\xBF"); // UTF-8 BOM
-
-            fputcsv($handle, [
-                'No',
-                'Kode Invoice / Transaksi',
-                'Tanggal & Waktu',
-                'Nama Pelanggan',
-                'Email',
-                'No Telepon',
-                'Rincian Item Produk',
-                'Metode Pembayaran',
-                'Total Pembayaran (Rp)',
-                'Status'
-            ]);
-
-            foreach ($filteredOrders as $index => $order) {
-                fputcsv($handle, [
-                    $index + 1,
-                    $order['invoice_code'],
-                    $order['datetime'],
-                    $order['customer_name'],
-                    $order['customer_email'],
-                    $order['customer_phone'],
-                    $order['items_summary'],
-                    $order['payment_method'],
-                    $order['total_amount'],
-                    $order['status'],
-                ]);
-            }
-
-            fclose($handle);
-        };
-
-        return response()->stream($callback, 200, $headers);
+        return view('admins.top-products', compact('topSellingProducts', 'summary'));
     }
 
     /**
@@ -331,13 +265,18 @@ class DashboardController extends Controller
     /**
      * Get Top-Selling Products directly from database sales.
      */
-    private function getTopSellingProducts(): array
+    private function getTopSellingProducts(?int $limit = 5, bool $onlySold = false): array
     {
-        $realTop = CashierOrderItem::select('product_name', 'product_id', DB::raw('SUM(quantity) as total_qty'), DB::raw('SUM(subtotal) as total_revenue'))
+        $query = CashierOrderItem::select('product_name', 'product_id', DB::raw('SUM(quantity) as total_qty'), DB::raw('SUM(subtotal) as total_revenue'))
             ->groupBy('product_name', 'product_id')
-            ->orderByDesc('total_qty')
-            ->take(5)
-            ->get();
+            ->havingRaw('SUM(quantity) > 0')
+            ->orderByDesc('total_qty');
+
+        if ($limit !== null) {
+            $query->take($limit);
+        }
+
+        $realTop = $query->get();
 
         if ($realTop->isNotEmpty()) {
             return $realTop->map(function ($item, $index) {
@@ -347,18 +286,22 @@ class DashboardController extends Controller
                     'name' => $item->product_name,
                     'category' => $product && $product->category ? $product->category->name : 'Roti & Kue',
                     'price' => $product ? (float)$product->price : (float)($item->total_revenue / max(1, $item->total_qty)),
+                    'stock' => $product ? (int)$product->stock : null,
                     'total_qty' => (int) $item->total_qty,
                     'total_revenue' => (float) $item->total_revenue,
                     'image' => $product ? $product->image_url : null,
-                    'product_id' => $item->product_id,
                 ];
             })->toArray();
         }
 
-        // If no sales yet, show top 5 available products with 0 sold
+        if ($onlySold) {
+            return [];
+        }
+
+        // If no sales yet on dashboard, show top 5 available products with 0 sold
         return Product::with('category')
             ->where('is_available', true)
-            ->take(5)
+            ->take($limit ?? 5)
             ->get()
             ->map(function ($product, $index) {
                 return [
@@ -366,10 +309,10 @@ class DashboardController extends Controller
                     'name' => $product->name,
                     'category' => $product->category ? $product->category->name : 'Roti & Kue',
                     'price' => (float) $product->price,
+                    'stock' => (int) $product->stock,
                     'total_qty' => 0,
                     'total_revenue' => 0,
                     'image' => $product->image_url,
-                    'product_id' => $product->id,
                 ];
             })->toArray();
     }
@@ -446,6 +389,7 @@ class DashboardController extends Controller
                 'id' => $o->id,
                 'invoice_code' => $o->invoice_number,
                 'datetime' => $o->created_at->format('Y-m-d H:i'),
+                'cashier_name' => optional($o->cashier)->name ?? 'Kasir Roemah Roti',
                 'customer_name' => $o->customer_name ?: 'Walk-in Customer',
                 'customer_email' => optional($o->cashier)->email ?? 'kasir@roemahroti.com',
                 'customer_phone' => '-',
@@ -455,6 +399,8 @@ class DashboardController extends Controller
                 'items' => $itemsList,
                 'items_summary' => implode(', ', $itemsSummaryParts) ?: 'Item Bakery',
                 'total_amount' => (float) $o->total_amount,
+                'amount_paid' => (float) $o->amount_paid,
+                'change_amount' => (float) $o->change_amount,
             ];
         }
 
