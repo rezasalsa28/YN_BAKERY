@@ -7,6 +7,7 @@ use App\Http\Controllers\CashierMenuController;
 use App\Http\Controllers\AdminProductController;
 use App\Http\Controllers\ProductController;
 use App\Models\Product;
+use Illuminate\Support\Facades\Storage;
 
 Route::get('/', function () {
     $featuredProducts = Product::with('category')
@@ -37,7 +38,7 @@ Route::get('/product', [ProductController::class, 'index'])
 Route::middleware('auth')->group(function () {
     // Admin Reports & Analytics
     Route::get('/admin/reports', [DashboardController::class, 'reports'])->name('admin.reports');
-    Route::get('/admin/reports/export', [DashboardController::class, 'exportReports'])->name('admin.reports.export');
+    Route::get('/admin/top-products', [DashboardController::class, 'topProducts'])->name('admin.top-products');
 
     // Admin Products Management (CRUD)
     Route::resource('admin/products', AdminProductController::class)->names('admin.products');
@@ -92,4 +93,23 @@ Route::middleware('auth')->prefix('cashier')->name('cashier.')->group(function (
     Route::get('/purchase-history', [CashierMenuController::class, 'purchaseHistory'])->name('purchase-history');
     Route::get('/orders/{id}', [CashierMenuController::class, 'orderDetail'])->name('orders.detail');
 });
+
+// Serve public storage uploads safely even when public/storage symlink is unavailable
+Route::get('/media/{path}', function (string $path) {
+    $cleanPath = ltrim(str_replace('\\', '/', $path), '/');
+
+    if ($cleanPath === '' || str_contains($cleanPath, '..') || str_contains($cleanPath, "\0")) {
+        abort(404);
+    }
+
+    if (!Storage::disk('public')->exists($cleanPath)) {
+        abort(404);
+    }
+
+    return Storage::disk('public')->response(
+        $cleanPath,
+        null,
+        ['Cache-Control' => 'public, max-age=86400']
+    );
+})->where('path', '.*')->name('media.serve');
 

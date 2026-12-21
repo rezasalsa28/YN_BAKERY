@@ -47,10 +47,11 @@
 
                         {{-- Product image --}}
                         <div class="w-20 h-20 bg-[#EEFED7] rounded-xl flex-shrink-0 flex items-center justify-center overflow-hidden">
-                            @if($item->product->image)
-                                <img src="{{ asset(str_replace('\\', '/', $item->product->image)) }}"
+                            @if($item->product->image_url)
+                                <img src="{{ $item->product->image_url }}"
                                      alt="{{ $item->product->name }}"
-                                     class="h-full w-full object-cover">
+                                     class="h-full w-full object-cover"
+                                     onerror="this.onerror=null; this.src='{{ asset('images/logoyn.png') }}'; this.className='w-10 h-10 object-contain opacity-70';">
                             @else
                                 <span class="text-2xl">🥐</span>
                             @endif

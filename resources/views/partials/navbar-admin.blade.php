@@ -28,6 +28,12 @@
                     Laporan Penjualan
                 </a>
 
+                {{-- Kasir POS --}}
+                <a href="{{ route('cashier.menu') }}"
+                    class="text-sm font-semibold transition {{ request()->routeIs('cashier.*') ? 'text-[#93BC56]' : 'text-black hover:text-[#93BC56]' }}">
+                    Kasir POS
+                </a>
+
                 {{-- Link View Shop / Landing --}}
                 <a href="{{ url('/') }}" target="_blank"
                     class="text-sm font-semibold text-black hover:text-[#93BC56] transition">
@@ -93,6 +99,23 @@
                                     <span>Katalog & Stok Produk</span>
                                     <span class="text-[10px] text-gray-400 font-normal">Varian roti & kue</span>
                                 </div>
+                            </a>
+
+                            {{-- Kasir POS --}}
+                            <a href="{{ route('cashier.menu') }}"
+                                class="flex items-center gap-3 px-4 py-2.5 text-xs font-semibold text-black hover:bg-[#EEFED7] hover:text-[#93BC56] transition">
+                                <i data-lucide="shopping-cart" class="w-4 h-4 text-[#93BC56]"></i>
+                                <div class="flex flex-col">
+                                    <span>Kasir POS</span>
+                                    <span class="text-[10px] text-gray-400 font-normal">Transaksi & keranjang kasir</span>
+                                </div>
+                            </a>
+
+                            {{-- Riwayat Kasir --}}
+                            <a href="{{ route('cashier.purchase-history') }}"
+                                class="flex items-center gap-3 px-4 py-2.5 text-xs font-semibold text-black hover:bg-[#EEFED7] hover:text-[#93BC56] transition">
+                                <i data-lucide="receipt" class="w-4 h-4 text-[#93BC56]"></i>
+                                <span>Riwayat Transaksi Kasir</span>
                             </a>
 
                             {{-- Dashboard --}}
@@ -164,6 +187,16 @@
         <a href="{{ route('admin.reports') }}"
             class="block px-3 py-2 rounded-xl text-sm font-semibold transition {{ request()->routeIs('admin.reports*') ? 'text-[#93BC56]' : 'text-black hover:text-[#93BC56]' }}">
             Laporan Penjualan
+        </a>
+
+        <a href="{{ route('cashier.menu') }}"
+            class="block px-3 py-2 rounded-xl text-sm font-semibold transition {{ request()->routeIs('cashier.menu*') ? 'text-[#93BC56]' : 'text-black hover:text-[#93BC56]' }}">
+            Kasir POS
+        </a>
+
+        <a href="{{ route('cashier.purchase-history') }}"
+            class="block px-3 py-2 rounded-xl text-sm font-semibold transition {{ request()->routeIs('cashier.purchase-history*') ? 'text-[#93BC56]' : 'text-black hover:text-[#93BC56]' }}">
+            Riwayat Transaksi Kasir
         </a>
 
         <a href="{{ url('/') }}" target="_blank"
