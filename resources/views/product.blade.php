@@ -9,8 +9,33 @@
         categories: @js(array_merge(['All'], $categories)),
         selectedProduct: null,
         modalQty: 1,
+        favoriteNotice: '',
+
+        async toggleFavorite(product) {
+            try {
+                const res = await fetch(`/customer/favorites/${product.id}`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').getAttribute('content'),
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                });
+                if (!res.ok) return;
+                const data = await res.json();
+                product.is_favorited = Boolean(data.favorited);
+                this.favoriteNotice = data.message || '';
+                setTimeout(() => { this.favoriteNotice = ''; }, 2500);
+            } catch (e) {
+                console.error(e);
+            }
+        },
 
         get filteredProducts() {
+            if (this.promoOnly) {
+                return [];
+            }
+
             return this.products.filter(product => {
                 const matchesCategory =
                     this.activeCategory === 'All' ||
@@ -26,6 +51,19 @@
     }" class="bg-white px-6 md:px-12 lg:px-20 pt-8 md:pt-10 pb-16 md:pb-20">
 
         <div class="max-w-7xl mx-auto">
+
+            {{-- FLASH MESSAGES --}}
+            @if (session('success'))
+                <div class="mb-6 p-4 bg-green-50 border border-green-200 text-green-700 rounded-xl text-sm flex items-center justify-between">
+                    <span>{{ session('success') }}</span>
+                    <a href="{{ route('customer.cart.index') }}" class="font-bold underline ml-4">Lihat Keranjang</a>
+                </div>
+            @endif
+            @if (session('error'))
+                <div class="mb-6 p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm">
+                    {{ session('error') }}
+                </div>
+            @endif
 
             {{-- PENGANTAR KATALOG --}}
             <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-10">
@@ -70,8 +108,8 @@
 
                 <template x-for="category in categories" :key="category">
 
-                    <button @click="activeCategory = category"
-                        :class="activeCategory === category ?
+                    <button @click="activeCategory = category; promoOnly = false"
+                        :class="!promoOnly && activeCategory === category ?
                             'bg-[#93BC56] text-black border-[#93BC56]' :
                             'bg-white text-gray-700 border-gray-200 hover:border-[#93BC56] hover:text-black'"
                         class="px-6 py-2.5 rounded-full border text-sm font-semibold transition duration-200"
@@ -207,22 +245,6 @@
                                 :class="!product.image ? '!w-24 !h-24 !object-contain opacity-60' : ''"
                                 onerror="this.onerror=null; this.src='{{ asset('images/logoyn.png') }}'; this.className='w-24 h-24 object-contain opacity-60 m-auto';">
 
-                            {{-- LABEL PRODUK --}}
-                            <template x-if="product.label">
-                                <span
-                                    class="absolute top-4 left-4 bg-[#EEFED7] text-black
-                       px-3 py-2 text-[10px] font-extrabold tracking-wider rounded-full"
-                                    x-text="product.label">
-                                </span>
-                            </template>
-
-                            {{-- KATEGORI --}}
-                            <span
-                                class="absolute bottom-4 right-4 bg-white/95 text-black
-                                px-3 py-1.5 text-[10px] font-semibold tracking-wide rounded-full"
-                                x-text="product.category">
-                            </span>
-
                         </div>
 
                         {{-- INFORMASI PRODUK --}}
@@ -236,31 +258,31 @@
                             <p class="text-sm text-gray-600 leading-relaxed mt-2" x-text="product.description">
                             </p>
 
-                            {{-- HARGA & LABEL --}}
-                            <div class="flex justify-between items-center mt-auto pt-4 border-t border-gray-200">
+                            {{-- HARGA & TOMBOL KERANJANG --}}
+                            <div class="flex items-center justify-between gap-3 mt-auto pt-4 border-t border-gray-200">
 
-                                <p class="text-base font-extrabold text-black">
+                                <p class="text-base font-extrabold text-black whitespace-nowrap">
                                     Rp <span x-text="Number(product.price).toLocaleString('id-ID')"></span>
                                 </p>
 
-                                <div class="flex items-center gap-3">
-                                    <span class="text-xs font-bold text-[#526B32] tracking-wide"
-                                        x-text="['Coffee', 'Non Coffee'].includes(product.category)
-                                            ? 'SEGAR UNTUKMU'
-                                            : 'DIBUAT DENGAN CINTA'">
-                                    </span>
-
                                     @auth
                                         @if(auth()->user()->role === 'customer')
-                                            <form action="{{ route('customer.cart.store') }}" method="POST">
-                                                @csrf
-                                                <input type="hidden" name="product_id" :value="product.id">
-                                                <input type="hidden" name="qty" value="1">
-                                                <button type="submit"
-                                                    class="px-3 py-1.5 rounded-full bg-[#93BC56] text-black text-xs font-bold hover:bg-[#ABCB78] transition flex items-center gap-1 shadow-sm">
-                                                    + Keranjang
-                                                </button>
-                                            </form>
+                                            <template x-if="product.stock > 0">
+                                                <form action="{{ route('customer.cart.store') }}" method="POST">
+                                                    @csrf
+                                                    <input type="hidden" name="product_id" :value="product.id">
+                                                    <input type="hidden" name="qty" value="1">
+                                                    <button type="submit"
+                                                        class="px-3 py-1.5 rounded-full bg-[#93BC56] text-black text-xs font-bold hover:bg-[#ABCB78] transition flex items-center gap-1 shadow-sm">
+                                                        + Keranjang
+                                                    </button>
+                                                </form>
+                                            </template>
+                                            <template x-if="product.stock <= 0">
+                                                <span class="px-3 py-1.5 rounded-full bg-gray-100 text-gray-500 text-xs font-bold">
+                                                    Habis
+                                                </span>
+                                            </template>
                                         @endif
                                     @endauth
                                 </div>

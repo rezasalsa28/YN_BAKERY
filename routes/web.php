@@ -56,6 +56,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/promos', [AdminPromoController::class, 'index'])->name('admin.promos.index');
     Route::get('/promos/create', [AdminPromoController::class, 'create'])->name('admin.promos.create');
     Route::post('/promos', [AdminPromoController::class, 'store'])->name('admin.promos.store');
+    Route::get('/promos/{promo}/edit', [AdminPromoController::class, 'edit'])->name('admin.promos.edit');
+    Route::put('/promos/{promo}', [AdminPromoController::class, 'update'])->name('admin.promos.update');
     Route::delete('/promos/{promo}', [AdminPromoController::class, 'destroy'])->name('admin.promos.destroy');
 });
 

@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Customer;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
-use App\Models\Promo; 
+use App\Models\Promo;
 use Illuminate\Http\Request;
 
 class ProductController extends Controller
@@ -16,7 +16,7 @@ class ProductController extends Controller
     public function index(Request $request)
     {
         $categories = Category::all();
-        $promos     = Promo::active()->latest()->get(); 
+        $promos     = Promo::active()->latest()->get();
         $query      = Product::where('is_active', true)->with('category');
 
         if ($request->filled('category')) {

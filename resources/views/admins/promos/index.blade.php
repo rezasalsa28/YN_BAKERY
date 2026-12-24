@@ -56,6 +56,7 @@
                             <tr class="border-b border-[#ABCB78]/30 text-xs font-extrabold uppercase tracking-wider text-[#486622]">
                                 <th class="py-3 pr-4">Gambar</th>
                                 <th class="py-3 px-4">Judul & Deskripsi</th>
+                                <th class="py-3 px-4">Harga</th>
                                 <th class="py-3 px-4">Diskon</th>
                                 <th class="py-3 px-4">Periode</th>
                                 <th class="py-3 px-4">Status</th>
@@ -64,6 +65,15 @@
                         </thead>
                         <tbody class="divide-y divide-[#ABCB78]/20 text-sm">
                             @foreach ($promos as $promo)
+                                @php
+                                    $discPercent = (float) ($promo->discount_percent ?? 0);
+                                    $beforePrice = (float) ($promo->original_price ?? 0);
+                                    $afterPrice  = (float) ($promo->final_price ?? 0);
+
+                                    if ($afterPrice <= 0 && $beforePrice > 0) {
+                                        $afterPrice = round($beforePrice - ($beforePrice * $discPercent / 100));
+                                    }
+                                @endphp
                                 <tr class="hover:bg-[#EEFED7]/20 transition">
                                     <td class="py-4 pr-4">
                                         @if ($promo->image)
@@ -82,8 +92,24 @@
                                             <div class="text-xs text-gray-500 mt-0.5 line-clamp-2">{{ $promo->description }}</div>
                                         @endif
                                     </td>
+                                    <td class="py-4 px-4 whitespace-nowrap">
+                                        @if ($beforePrice > 0 && $afterPrice > 0 && $afterPrice < $beforePrice)
+                                            <div class="text-xs text-gray-400 line-through">
+                                                Rp {{ number_format($beforePrice, 0, ',', '.') }}
+                                            </div>
+                                            <div class="font-bold text-[#486622]">
+                                                Rp {{ number_format($afterPrice, 0, ',', '.') }}
+                                            </div>
+                                        @elseif ($afterPrice > 0 || $beforePrice > 0)
+                                            <div class="font-bold text-[#486622]">
+                                                Rp {{ number_format($afterPrice > 0 ? $afterPrice : $beforePrice, 0, ',', '.') }}
+                                            </div>
+                                        @else
+                                            <span class="text-xs text-gray-400">-</span>
+                                        @endif
+                                    </td>
                                     <td class="py-4 px-4 font-extrabold text-[#486622] whitespace-nowrap">
-                                        {{ rtrim(rtrim(number_format($promo->discount_percent, 2), '0'), '.') }}%
+                                        {{ rtrim(rtrim(number_format($discPercent, 2), '0'), '.') }}%
                                     </td>
                                     <td class="py-4 px-4 text-xs text-gray-600 whitespace-nowrap">
                                         {{ $promo->start_date ? $promo->start_date->format('d M Y') : 'Bebas' }}
@@ -115,6 +141,29 @@
                                             </button>
                                         </form>
                                     </td>
+
+                                    <td class="py-4 pl-4 text-right whitespace-nowrap">
+    <div class="inline-flex items-center gap-2">
+        <a href="{{ route('admin.promos.edit', $promo->id) }}"
+           class="px-4 py-2 rounded-full bg-[#EEFED7] hover:bg-[#93BC56] text-[#486622] hover:text-white border border-[#ABCB78]/60 text-xs font-bold transition inline-flex items-center gap-1.5">
+            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+            <span>Edit</span>
+        </a>
+
+        <form action="{{ route('admin.promos.destroy', $promo->id) }}"
+              method="POST"
+              onsubmit="return confirm('Yakin ingin menghapus promo ini?')"
+              class="inline">
+            @csrf
+            @method('DELETE')
+            <button type="submit"
+                    class="px-4 py-2 rounded-full bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 text-xs font-bold transition cursor-pointer inline-flex items-center gap-1.5">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                <span>Hapus</span>
+            </button>
+        </form>
+    </div>
+</td>
                                 </tr>
                             @endforeach
                         </tbody>
