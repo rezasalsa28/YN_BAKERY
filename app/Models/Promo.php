@@ -14,6 +14,8 @@ class Promo extends Model
         'description',
         'image',
         'discount_percent',
+        'original_price',
+        'final_price',
         'start_date',
         'end_date',
         'is_active',
@@ -26,6 +28,8 @@ class Promo extends Model
             'start_date'       => 'date',
             'end_date'         => 'date',
             'is_active'        => 'boolean',
+            'original_price' => 'decimal:2',
+            'final_price' => 'decimal:2',
         ];
     }
 

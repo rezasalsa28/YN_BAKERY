@@ -2,239 +2,183 @@
 
 @section('content')
 
-
     {{-- ==========================================
-    CAROUSEL PROMO FULL WIDTH
+    PROMO CAROUSEL (TEKS DI KIRI, GAMBAR DI KANAN)
 =========================================== --}}
+    @php
+        $hasDbPromos = isset($promos) && $promos->isNotEmpty();
+        $defaultSlide = [
+            'badge' => 'Roemah Roti · YN Cake & Bakery',
+            'kicker' => 'FRESHLY BAKED EVERYDAY',
+            'title_top' => 'Roti yang Enak.',
+            'title_bottom' => 'Selalu Punya Cerita.',
+            'description' => 'Setiap roti dibuat dengan sepenuh hati untuk menemani momen sederhana dan menghadirkan kebahagiaan di setiap gigitan.',
+            'footer_text' => 'DIBUAT SEGAR · DINIKMATI BERSAMA',
+            'image' => asset('images/promo/promo1.jpeg'),
+        ];
+    @endphp
 
-    <section class="relative w-full overflow-hidden">
+    <section class="relative w-full overflow-hidden bg-[#EEFED7]">
 
-        <div id="promoCarousel" class="relative w-full h-[66.67vh] min-h-[500px] max-h-[850px] bg-[#26351D]">
+        <div id="promoCarousel" class="relative w-full min-h-[520px] lg:h-[68vh] lg:max-h-[820px] bg-[#EEFED7]">
 
-            {{-- SLIDE 1: HERO UTAMA ROEMAH ROTI --}}
-            <div class="promo-slide absolute inset-0 transition-opacity duration-700 opacity-100 z-10"
-                style="background:
-            linear-gradient(90deg, rgba(20,27,15,.95) 0%, rgba(20,27,15,.82) 42%, rgba(20,27,15,.25) 100%),
-            url('{{ asset('images/promo/promo1.jpeg') }}') center/cover;">
+            @if ($hasDbPromos)
+                @foreach ($promos as $index => $promo)
+                    @php
+                        $slideImg = $promo->image
+                            ? asset(str_replace('\\', '/', $promo->image))
+                            : asset('images/promo/promo1.jpeg');
+                        $discText = rtrim(rtrim(number_format($promo->discount_percent, 2), '0'), '.');
+                        $periodText = ($promo->start_date || $promo->end_date)
+                            ? 'BERLAKU: ' .
+                                ($promo->start_date ? $promo->start_date->format('d M Y') : 'MULAI SEKARANG') .
+                                ' - ' .
+                                ($promo->end_date ? $promo->end_date->format('d M Y') : 'SETERUSNYA')
+                            : 'PROMO SPESIAL · YN CAKE & BAKERY';
+                    @endphp
 
-                <div class="h-full max-w-7xl mx-auto px-6 sm:px-8 md:px-16 lg:px-20 flex items-center">
+                    <div class="promo-slide {{ $index === 0 ? 'relative opacity-100 z-10' : 'absolute inset-0 opacity-0 z-0 pointer-events-none' }} w-full h-full transition-opacity duration-700 bg-[#EEFED7]">
+                        <div class="h-full max-w-7xl mx-auto px-12 sm:px-16 lg:px-20 py-10 grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
 
-                    <div class="max-w-2xl text-white">
+                            {{-- TEKS DI SAMPING KIRI --}}
+                            <div class="text-black text-left">
+                                <span
+                                    class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#93BC56]/25 border border-[#93BC56] text-black text-[10px] md:text-xs font-bold tracking-widest uppercase mb-4">
+                                    <span class="w-2 h-2 rounded-full bg-[#93BC56]"></span>
+                                    Promo Aktif · YN Cake & Bakery
+                                </span>
 
-                        <span
-                            class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#ABCB78]/25 border border-[#ABCB78]/50 text-[#EEFED7] text-[10px] md:text-xs font-bold tracking-widest uppercase mb-5 backdrop-blur-xs">
-                            <span class="w-2 h-2 rounded-full bg-[#93BC56] animate-pulse"></span>
-                            Roemah Roti · YN Cake & Bakery
-                        </span>
+                                <p class="text-xs md:text-sm font-bold tracking-[3px] uppercase text-[#4C362D] mb-2">
+                                    PENAWARAN SPESIAL
+                                </p>
 
-                        <p class="text-xs md:text-sm font-bold tracking-[3px] uppercase text-[#ABCB78] mb-3">
-                            FRESHLY BAKED EVERYDAY
-                        </p>
+                                <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold leading-[1.1] text-black">
+                                    {{ $promo->title }}
+                                    @if ((float) $promo->discount_percent > 0)
+                                        <span class="block italic font-normal text-[#4C362D] mt-1">
+                                            Diskon {{ $discText }}%
+                                        </span>
+                                    @endif
+                                </h1>
 
-                        <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-[1.1] text-white">
-                            Roti yang Enak.
-                            <span class="block italic font-normal text-[#D8EAAE]">
-                                Selalu Punya Cerita.
-                            </span>
-                        </h1>
+                                @if ($promo->description)
+                                    <p class="mt-4 text-xs sm:text-sm md:text-base text-gray-600 leading-relaxed max-w-xl">
+                                        {{ $promo->description }}
+                                    </p>
+                                @endif
 
-                        <p class="mt-4 text-xs sm:text-sm md:text-base text-white/90 leading-relaxed max-w-lg">
-                            Setiap roti dibuat dengan sepenuh hati untuk menemani momen sederhana dan menghadirkan kebahagiaan di setiap gigitan.
-                        </p>
+                                <div class="mt-6 flex flex-wrap items-center gap-3">
+                                    <a href="{{ url('/product') }}"
+                                        class="group inline-flex items-center gap-3 px-6 py-3 bg-[#93BC56] text-black text-xs font-bold tracking-wider rounded-full hover:bg-[#ABCB78] transition-all duration-300">
+                                        JELAJAHI MENU KAMI
+                                        <span class="text-base group-hover:translate-x-1 transition-transform">→</span>
+                                    </a>
 
-                        <div class="mt-7 flex flex-wrap items-center gap-4">
-                            <a href="{{ url('/product') }}"
-                                class="group inline-flex items-center gap-3 px-7 py-3.5 bg-[#EEFED7] text-[#26351D] text-xs font-extrabold tracking-wider rounded-full hover:bg-[#ABCB78] hover:shadow-lg transition-all duration-300">
-                                JELAJAHI MENU KAMI
-                                <span class="text-base group-hover:translate-x-1 transition-transform">→</span>
-                            </a>
+                                    <a href="#about"
+                                        class="inline-flex items-center gap-2 px-5 py-3 border border-[#ABCB78] bg-white text-black text-xs font-bold rounded-full hover:bg-[#93BC56]/20 transition">
+                                        Cerita Kami
+                                    </a>
+                                </div>
 
-                            <a href="#about"
-                                class="inline-flex items-center gap-2 px-6 py-3.5 border border-white/40 text-white text-xs font-bold rounded-full hover:bg-white/10 transition">
-                                Cerita Kami
-                            </a>
+                                <p class="mt-5 text-[9px] md:text-[10px] tracking-[3px] uppercase text-gray-500">
+                                    {{ $periodText }}
+                                </p>
+                            </div>
+
+                            {{-- GAMBAR DI SAMPING KANAN (UTUH TANPA TERPOTONG) --}}
+                            <div class="relative h-[260px] sm:h-[340px] lg:h-[420px] w-full rounded-2xl bg-white border border-[#ABCB78] p-3 sm:p-4 flex items-center justify-center overflow-hidden shadow-sm">
+                                <img src="{{ $slideImg }}"
+                                     alt="{{ $promo->title }}"
+                                     class="max-w-full max-h-full w-auto h-auto object-contain rounded-xl"
+                                     onerror="this.onerror=null; this.src='{{ asset('images/promo/promo1.jpeg') }}';">
+
+                                @if ((float) $promo->discount_percent > 0)
+                                    <span
+                                        class="absolute top-3 right-3 px-3.5 py-1.5 rounded-full bg-[#93BC56] text-black text-xs font-black tracking-wide shadow-xs">
+                                        HEMAT {{ $discText }}%
+                                    </span>
+                                @endif
+                            </div>
+
                         </div>
-
-                        <p class="mt-6 text-[9px] md:text-[10px] tracking-[3px] uppercase text-white/60">
-                            DIBUAT SEGAR · DINIKMATI BERSAMA
-                        </p>
-
                     </div>
+                @endforeach
+            @else
+                <div class="promo-slide relative opacity-100 z-10 w-full h-full transition-opacity duration-700 bg-[#EEFED7]">
+                    <div class="h-full max-w-7xl mx-auto px-12 sm:px-16 lg:px-20 py-10 grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
 
-                </div>
-
-                {{-- BADGE HERO --}}
-                <div
-                    class="absolute right-[8%] top-[20%] hidden lg:flex flex-col items-center justify-center w-36 h-36 rounded-full bg-[#ABCB78] text-[#26351D] shadow-2xl rotate-6 border-4 border-white/20">
-                    <span class="text-[11px] font-bold tracking-widest uppercase">YN Cake</span>
-                    <span class="text-2xl font-black">BAKERY</span>
-                    <span class="text-[10px] font-bold text-[#26351D]/80">PADANG</span>
-                </div>
-
-            </div>
-
-
-            {{-- SLIDE 2: SWEET TREAT BUNDLE --}}
-            <div class="promo-slide absolute inset-0 transition-opacity duration-700 opacity-0 pointer-events-none"
-                style="background:
-            linear-gradient(90deg, rgba(32,24,20,.94) 0%, rgba(32,24,20,.82) 38%, rgba(32,24,20,.12) 100%),
-            url('{{ asset('images/promo/promo2.jpeg') }}') center/cover;">
-
-                <div class="h-full max-w-7xl mx-auto px-7 md:px-16 lg:px-20 flex items-center">
-
-                    <div class="max-w-xl text-white">
-
-                        <span
-                            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#D9A875]/20 border border-[#D9A875]/50 text-[#F3D3AC] text-[10px] md:text-xs font-bold tracking-widest uppercase mb-5">
-                            Sweet Moments
-                        </span>
-
-                        <p class="text-xs font-bold tracking-[3px] uppercase text-[#D9A875] mb-3">
-                            SAATNYA MEMANJAKAN DIRI
-                        </p>
-
-                        <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold leading-[1.08]">
-                            Sedikit Manis,
-                            <span class="block italic font-normal text-[#D9A875]">
-                                Banyak Bahagia.
+                        {{-- TEKS DI SAMPING KIRI --}}
+                        <div class="text-black text-left">
+                            <span
+                                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#93BC56]/25 border border-[#93BC56] text-black text-[10px] md:text-xs font-bold tracking-widest uppercase mb-4">
+                                <span class="w-2 h-2 rounded-full bg-[#93BC56]"></span>
+                                {{ $defaultSlide['badge'] }}
                             </span>
-                        </h2>
 
-                        <p class="mt-4 text-xs md:text-sm text-white/90 leading-relaxed max-w-md">
-                            Kombinasi pastry dan kue pilihan untuk menemani
-                            waktu santai, berbagi cerita, atau sekadar
-                            memanjakan diri.
-                        </p>
-
-                        <div class="mt-5">
-                            <p class="text-[10px] md:text-xs uppercase tracking-widest text-white/60">
-                                Sweet Treat Bundle
+                            <p class="text-xs md:text-sm font-bold tracking-[3px] uppercase text-[#4C362D] mb-2">
+                                {{ $defaultSlide['kicker'] }}
                             </p>
 
-                            <p class="text-2xl md:text-3xl font-bold text-[#F3D3AC]">
-                                Paket Spesial
+                            <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold leading-[1.1] text-black">
+                                {{ $defaultSlide['title_top'] }}
+                                <span class="block italic font-normal text-[#4C362D] mt-1">
+                                    {{ $defaultSlide['title_bottom'] }}
+                                </span>
+                            </h1>
+
+                            <p class="mt-4 text-xs sm:text-sm md:text-base text-gray-600 leading-relaxed max-w-xl">
+                                {{ $defaultSlide['description'] }}
                             </p>
 
-                            <p class="mt-1 text-xs text-white/70">
-                                Pilihan manis dalam satu paket.
-                            </p>
-                        </div>
+                            <div class="mt-6 flex flex-wrap items-center gap-3">
+                                <a href="{{ url('/product') }}"
+                                    class="group inline-flex items-center gap-3 px-6 py-3 bg-[#93BC56] text-black text-xs font-bold tracking-wider rounded-full hover:bg-[#ABCB78] transition-all duration-300">
+                                    JELAJAHI MENU KAMI
+                                    <span class="text-base group-hover:translate-x-1 transition-transform">→</span>
+                                </a>
 
-                        <a href="{{ url('/product') }}"
-                            class="group inline-flex items-center gap-4 mt-6 px-6 py-3 bg-[#F3D3AC] text-[#38271E] text-xs font-bold tracking-wide rounded-full hover:bg-[#D9A875] transition-all duration-300">
-                            LIHAT PILIHAN KAMI
-                            <span class="text-lg group-hover:translate-x-1 transition-transform">→</span>
-                        </a>
+                                <a href="#about"
+                                    class="inline-flex items-center gap-2 px-5 py-3 border border-[#ABCB78] bg-white text-black text-xs font-bold rounded-full hover:bg-[#93BC56]/20 transition">
+                                    Cerita Kami
+                                </a>
+                            </div>
 
-                        <p class="mt-5 text-[9px] md:text-[10px] tracking-[3px] uppercase text-white/60">
-                            MANISNYA MOMEN BERSAMA
-                        </p>
-
-                    </div>
-
-                </div>
-
-                <div
-                    class="absolute right-[8%] top-[15%] hidden lg:flex flex-col items-center justify-center w-32 h-32 rounded-full bg-[#D9A875] text-[#38271E] shadow-2xl -rotate-12">
-                    <span class="text-xs font-bold tracking-widest">SWEET</span>
-                    <span class="text-3xl font-black">BOX</span>
-                    <span class="text-xs font-bold">BUNDLE</span>
-                </div>
-
-            </div>
-
-
-            {{-- SLIDE 3: TEMAN NGOPI --}}
-            <div class="promo-slide absolute inset-0 transition-opacity duration-700 opacity-0 pointer-events-none"
-                style="background:
-            linear-gradient(90deg, rgba(25,31,24,.94) 0%, rgba(25,31,24,.82) 38%, rgba(25,31,24,.12) 100%),
-            url('{{ asset('images/promo/promo3.jpeg') }}') center/cover;">
-
-                <div class="h-full max-w-7xl mx-auto px-7 md:px-16 lg:px-20 flex items-center">
-
-                    <div class="max-w-xl text-white">
-
-                        <span
-                            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#C4A071]/20 border border-[#C4A071]/50 text-[#E8D1B0] text-[10px] md:text-xs font-bold tracking-widest uppercase mb-5">
-                            Teman Santaimu
-                        </span>
-
-                        <p class="text-xs font-bold tracking-[3px] uppercase text-[#C4A071] mb-3">
-                            WAKTU SANTAI JADI LEBIH NIKMAT
-                        </p>
-
-                        <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold leading-[1.08]">
-                            Roti dan Minuman,
-                            <span class="block italic font-normal text-[#C4A071]">
-                                Pasangan Sempurna.
-                            </span>
-                        </h2>
-
-                        <p class="mt-4 text-xs md:text-sm text-white/90 leading-relaxed max-w-md">
-                            Temukan perpaduan roti pilihan dan minuman
-                            favorit untuk menemani pagi, sore, maupun
-                            waktu istirahatmu.
-                        </p>
-
-                        <div class="mt-5">
-                            <p class="text-[10px] md:text-xs uppercase tracking-widest text-white/60">
-                                Bakery & Drink Combo
-                            </p>
-
-                            <p class="text-2xl md:text-3xl font-bold text-[#E8D1B0]">
-                                Combo Favorit
-                            </p>
-
-                            <p class="mt-1 text-xs text-white/70">
-                                Satu paket untuk menemani harimu.
+                            <p class="mt-5 text-[9px] md:text-[10px] tracking-[3px] uppercase text-gray-500">
+                                {{ $defaultSlide['footer_text'] }}
                             </p>
                         </div>
 
-                        <a href="{{ url('/product') }}"
-                            class="group inline-flex items-center gap-4 mt-6 px-6 py-3 bg-[#E8D1B0] text-[#26351D] text-xs font-bold tracking-wide rounded-full hover:bg-[#C4A071] transition-all duration-300">
-                            TEMUKAN KOMBINASINYA
-                            <span class="text-lg group-hover:translate-x-1 transition-transform">→</span>
-                        </a>
-
-                        <p class="mt-5 text-[9px] md:text-[10px] tracking-[3px] uppercase text-white/60">
-                            TEMAN TERBAIK SETIAP HARI
-                        </p>
+                        {{-- GAMBAR DI SAMPING KANAN (UTUH TANPA TERPOTONG) --}}
+                        <div class="relative h-[260px] sm:h-[340px] lg:h-[420px] w-full rounded-2xl bg-white border border-[#ABCB78] p-3 sm:p-4 flex items-center justify-center overflow-hidden shadow-sm">
+                            <img src="{{ $defaultSlide['image'] }}"
+                                 alt="{{ $defaultSlide['title_top'] }}"
+                                 class="max-w-full max-h-full w-auto h-auto object-contain rounded-xl">
+                        </div>
 
                     </div>
-
                 </div>
-
-                <div
-                    class="absolute right-[8%] top-[15%] hidden lg:flex flex-col items-center justify-center w-32 h-32 rounded-full bg-[#C4A071] text-[#26351D] shadow-2xl rotate-12">
-                    <span class="text-xs font-bold tracking-widest">PERFECT</span>
-                    <span class="text-3xl font-black">COMBO</span>
-                    <span class="text-xs font-bold">ROTI + DRINK</span>
-                </div>
-
-            </div>
-
+            @endif
 
             {{-- TOMBOL SEBELUMNYA / BERIKUTNYA --}}
             <button id="promoPrev" aria-label="Promo sebelumnya"
-                class="absolute left-5 md:left-10 top-1/2 -translate-y-1/2 z-20 w-10 h-10 md:w-14 md:h-14 rounded-full bg-white/80 backdrop-blur text-[#26351D] text-2xl hover:bg-white transition">
+                class="absolute left-3 md:left-6 top-1/2 -translate-y-1/2 z-20 w-9 h-9 md:w-12 md:h-12 rounded-full bg-white border border-[#ABCB78] text-black text-xl hover:bg-[#93BC56] transition">
                 ‹
             </button>
 
             <button id="promoNext" aria-label="Promo berikutnya"
-                class="absolute right-5 md:right-10 top-1/2 -translate-y-1/2 z-20 w-10 h-10 md:w-14 md:h-14 rounded-full bg-white/80 backdrop-blur text-[#26351D] text-2xl hover:bg-white transition">
+                class="absolute right-3 md:right-6 top-1/2 -translate-y-1/2 z-20 w-9 h-9 md:w-12 md:h-12 rounded-full bg-white border border-[#ABCB78] text-black text-xl hover:bg-[#93BC56] transition">
                 ›
             </button>
 
-
-            {{-- INDIKATOR SLIDE --}}
-            <div class="absolute bottom-7 left-0 right-0 z-20 flex justify-center gap-3">
-
-                <button class="promo-dot w-8 h-2 rounded-full bg-white transition" aria-label="Slide 1"></button>
-
-                <button class="promo-dot w-2 h-2 rounded-full bg-white/50 transition" aria-label="Slide 2"></button>
-
-                <button class="promo-dot w-2 h-2 rounded-full bg-white/50 transition" aria-label="Slide 3"></button>
-
+            {{-- INDIKATOR SLIDE DINAMIS --}}
+            @php
+                $slideCount = $hasDbPromos ? $promos->count() : 1;
+            @endphp
+            <div class="absolute bottom-5 left-0 right-0 z-20 flex justify-center gap-3">
+                @for ($i = 0; $i < $slideCount; $i++)
+                    <button class="promo-dot h-2 rounded-full transition {{ $i === 0 ? 'w-8 bg-[#93BC56]' : 'w-2 bg-[#ABCB78]/50' }}"
+                        aria-label="Slide {{ $i + 1 }}"></button>
+                @endfor
             </div>
 
         </div>
@@ -280,8 +224,8 @@
                 dots.forEach((dot, i) => {
                     dot.classList.toggle('w-8', i === current);
                     dot.classList.toggle('w-2', i !== current);
-                    dot.classList.toggle('bg-white', i === current);
-                    dot.classList.toggle('bg-white/50', i !== current);
+                    dot.classList.toggle('bg-[#93BC56]', i === current);
+                    dot.classList.toggle('bg-[#ABCB78]/50', i !== current);
                 });
             }
 
@@ -291,6 +235,10 @@
 
             function startAutoplay() {
                 stopAutoplay();
+
+                if (slides.length <= 1) {
+                    return;
+                }
 
                 autoplay = setInterval(() => {
                     showSlide(current + 1);
@@ -317,7 +265,6 @@
             carousel.addEventListener('mouseenter', stopAutoplay);
             carousel.addEventListener('mouseleave', startAutoplay);
 
-            // Dukungan geser pada perangkat seluler
             let touchStartX = 0;
 
             carousel.addEventListener('touchstart', e => {
@@ -532,113 +479,115 @@
 
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
 
-            {{-- GAMBAR COLLAGE --}}
-            <div class="p-5 md:p-8 lg:p-10 flex items-center">
+                {{-- GAMBAR COLLAGE --}}
+                <div class="p-5 md:p-8 lg:p-10 flex items-center">
 
-                <div class="w-full flex flex-col gap-4">
+                    <div class="w-full flex flex-col gap-4">
 
-                    {{-- FOTO UTAMA --}}
-                    <div class="relative overflow-hidden rounded-[28px] bg-[#EEFED7]">
-                        <img src="{{ asset('images/fototoko1.jpeg') }}" alt="Suasana Roemah Roti"
-                            class="w-full h-[280px] md:h-[350px] object-cover" onerror="this.style.display='none'">
+                        {{-- FOTO UTAMA --}}
+                        <div class="relative overflow-hidden rounded-[28px] bg-[#EEFED7]">
+                            <img src="{{ asset('images/fototoko1.jpeg') }}" alt="Suasana Roemah Roti"
+                                class="w-full h-[280px] md:h-[350px] object-cover" onerror="this.style.display='none'">
 
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent"></div>
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent"></div>
 
-                        <div class="absolute bottom-6 left-6">
-                            <span class="text-white text-xs tracking-[4px] font-bold uppercase drop-shadow">
-                                DIRACIK DENGAN CINTA
-                            </span>
-                        </div>
-                    </div>
-
-                    {{-- FOTO PENDUKUNG --}}
-                    <div class="grid grid-cols-2 gap-4">
-
-                        <div class="overflow-hidden rounded-[24px] bg-[#EEFED7]">
-                            <img src="{{ asset('images/fototoko2.jpeg') }}" alt="Detail suasana Roemah Roti"
-                                class="w-full h-[170px] md:h-[210px] object-cover" onerror="this.style.display='none'">
+                            <div class="absolute bottom-6 left-6">
+                                <span class="text-white text-xs tracking-[4px] font-bold uppercase drop-shadow">
+                                    DIRACIK DENGAN CINTA
+                                </span>
+                            </div>
                         </div>
 
-                        <div class="overflow-hidden rounded-[24px] bg-[#EEFED7]">
-                            <img src="{{ asset('images/fototoko3.jpeg') }}" alt="Aktivitas di Roemah Roti"
-                                class="w-full h-[170px] md:h-[210px] object-cover" onerror="this.style.display='none'">
+                        {{-- FOTO PENDUKUNG --}}
+                        <div class="grid grid-cols-2 gap-4">
+
+                            <div class="overflow-hidden rounded-[24px] bg-[#EEFED7]">
+                                <img src="{{ asset('images/fototoko2.jpeg') }}" alt="Detail suasana Roemah Roti"
+                                    class="w-full h-[170px] md:h-[210px] object-cover" onerror="this.style.display='none'">
+                            </div>
+
+                            <div class="overflow-hidden rounded-[24px] bg-[#EEFED7]">
+                                <img src="{{ asset('images/fototoko3.jpeg') }}" alt="Aktivitas di Roemah Roti"
+                                    class="w-full h-[170px] md:h-[210px] object-cover" onerror="this.style.display='none'">
+                            </div>
+
                         </div>
 
                     </div>
 
                 </div>
 
-            </div>
+
+                {{-- KONTEN CERITA --}}
+                <div class="flex items-center px-8 py-16 md:px-16 lg:px-16 xl:px-20">
+
+                    <div class="max-w-xl">
+
+                        {{-- LABEL --}}
+                        <p class="text-xs tracking-[4px] font-extrabold text-[#EEFED7] uppercase">
+                            SEDIKIT CERITA TENTANG KAMI
+                        </p>
+
+                        {{-- JUDUL --}}
+                        <h2 class="text-4xl md:text-5xl font-bold leading-tight mt-7 text-[#FFFFFF]">
+                            Hal-hal sederhana yang membuat hidup terasa
+                            <span class="italic font-normal text-[#4C362D]">
+                                lebih manis.
+                            </span>
+                        </h2>
+
+                        {{-- GARIS DEKORATIF --}}
+                        <div class="w-16 h-[3px] bg-[#4C362D] mt-9 rounded-full"></div>
+
+                        {{-- DESKRIPSI --}}
+                        <p class="text-[#FFFFFF] leading-[1.9] mt-8">
+                            Di Roemah Roti, kami percaya bahwa kebahagiaan
+                            bisa ditemukan dalam hal-hal sederhana.
+                            Sepotong roti hangat, pastry yang baru dipanggang,
+                            atau kudapan kecil yang dinikmati bersama orang tersayang.
+                        </p>
+
+                        <p class="text-[#EEFED7] leading-[1.9] mt-5">
+                            Setiap sajian mencerminkan kecintaan kami pada dunia
+                            baking, komitmen terhadap kualitas, dan keinginan
+                            untuk menjadikan setiap momen sehari-hari terasa lebih istimewa.
+                        </p>
+
+                        {{-- TAUTAN --}}
+                        <a href="#outlet"
+                            class="inline-flex items-center gap-4 mt-9 text-sm font-extrabold tracking-wider text-[#4C362D] hover:gap-6 transition-all duration-300">
+                            KENALI CERITA KAMI
+                            <span class="text-xl">→</span>
+                        </a>
 
 
-            {{-- KONTEN CERITA --}}
-            <div class="flex items-center px-8 py-16 md:px-16 lg:px-16 xl:px-20">
+                        {{-- NILAI-NILAI MEREK --}}
+                        <div class="grid grid-cols-2 gap-8 border-t border-[#EEFED7]/50 mt-12 pt-8">
 
-                <div class="max-w-xl">
+                            <div>
+                                <span class="text-2xl font-bold text-[#4C362D]">01.</span>
 
-                    {{-- LABEL --}}
-                    <p class="text-xs tracking-[4px] font-extrabold text-[#EEFED7] uppercase">
-                        SEDIKIT CERITA TENTANG KAMI
-                    </p>
+                                <h3 class="font-bold text-white mt-3">
+                                    Selalu Segar
+                                </h3>
 
-                    {{-- JUDUL --}}
-                    <h2 class="text-4xl md:text-5xl font-bold leading-tight mt-7 text-[#FFFFFF]">
-                        Hal-hal sederhana yang membuat hidup terasa
-                        <span class="italic font-normal text-[#4C362D]">
-                            lebih manis.
-                        </span>
-                    </h2>
+                                <p class="text-sm text-[#EEFED7] mt-2 leading-relaxed">
+                                    Sajian segar untuk menemani kebahagiaan setiap hari.
+                                </p>
+                            </div>
 
-                    {{-- GARIS DEKORATIF --}}
-                    <div class="w-16 h-[3px] bg-[#4C362D] mt-9 rounded-full"></div>
+                            <div>
+                                <span class="text-2xl font-bold text-[#4C362D]">02.</span>
 
-                    {{-- DESKRIPSI --}}
-                    <p class="text-[#FFFFFF] leading-[1.9] mt-8">
-                        Di Roemah Roti, kami percaya bahwa kebahagiaan
-                        bisa ditemukan dalam hal-hal sederhana.
-                        Sepotong roti hangat, pastry yang baru dipanggang,
-                        atau kudapan kecil yang dinikmati bersama orang tersayang.
-                    </p>
+                                <h3 class="font-bold text-white mt-3">
+                                    Dibuat dengan Cinta
+                                </h3>
 
-                    <p class="text-[#EEFED7] leading-[1.9] mt-5">
-                        Setiap sajian mencerminkan kecintaan kami pada dunia
-                        baking, komitmen terhadap kualitas, dan keinginan
-                        untuk menjadikan setiap momen sehari-hari terasa lebih istimewa.
-                    </p>
+                                <p class="text-sm text-[#EEFED7] mt-2 leading-relaxed">
+                                    Setiap detail dibuat dengan sepenuh hati.
+                                </p>
+                            </div>
 
-                    {{-- TAUTAN --}}
-                    <a href="#outlet"
-                        class="inline-flex items-center gap-4 mt-9 text-sm font-extrabold tracking-wider text-[#4C362D] hover:gap-6 transition-all duration-300">
-                        KENALI CERITA KAMI
-                        <span class="text-xl">→</span>
-                    </a>
-
-
-                    {{-- NILAI-NILAI MEREK --}}
-                    <div class="grid grid-cols-2 gap-8 border-t border-[#EEFED7]/50 mt-12 pt-8">
-
-                        <div>
-                            <span class="text-2xl font-bold text-[#4C362D]">01.</span>
-
-                            <h3 class="font-bold text-white mt-3">
-                                Selalu Segar
-                            </h3>
-
-                            <p class="text-sm text-[#EEFED7] mt-2 leading-relaxed">
-                                Sajian segar untuk menemani kebahagiaan setiap hari.
-                            </p>
-                        </div>
-
-                        <div>
-                            <span class="text-2xl font-bold text-[#4C362D]">02.</span>
-
-                            <h3 class="font-bold text-white mt-3">
-                                Dibuat dengan Cinta
-                            </h3>
-
-                            <p class="text-sm text-[#EEFED7] mt-2 leading-relaxed">
-                                Setiap detail dibuat dengan sepenuh hati.
-                            </p>
                         </div>
 
                     </div>
@@ -648,8 +597,6 @@
             </div>
 
         </div>
-
-    </div>
 
     </section>
 

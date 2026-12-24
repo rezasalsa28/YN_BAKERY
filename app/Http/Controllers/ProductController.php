@@ -2,64 +2,60 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Controller;
+use App\Models\Category;
 use App\Models\Product;
-use App\Models\Promo;
+use App\Models\Promo; 
 use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
+    /**
+     * Katalog produk (semua / per kategori).
+     */
     public function index(Request $request)
     {
-        $promoOnly = $request->boolean('promo');
-        $activePromos = Promo::active()->get();
+        $categories = Category::all();
+        $promos     = Promo::active()->latest()->get(); 
+        $query      = Product::where('is_active', true)->with('category');
 
-        // Daftar produk promo yang disinkronkan dengan database
-        $promoProductNames = [
-            'Butter Cheese Bread',
-            'Cheese Bolognese Bread',
-            'Chocolate Bread',
-            'Chocolate-Drizzled Pastry',
-            'Caramel Iced Coffee',
-            'Iced Matcha Latte',
-        ];
+        if ($request->filled('category')) {
+            $query->whereHas('category', function ($q) use ($request) {
+                $q->where('slug', $request->category);
+            });
+        }
 
-        // Ambil produk yang tersedia beserta kategorinya
-        $productData = Product::with('category')
-            ->where('is_available', true)
+        if ($request->filled('search')) {
+            $query->where('name', 'like', '%' . $request->search . '%');
+        }
+
+        $products = $query->latest()->paginate(12)->withQueryString();
+
+        return view('customers.products.index', compact('products', 'categories', 'promos'));
+    }
+
+    /**
+     * Detail produk.
+     */
+    public function show(Product $product)
+    {
+        $product->load('category');
+
+        // Related products dari kategori yang sama
+        $related = Product::where('category_id', $product->category_id)
+            ->where('id', '!=', $product->id)
+            ->where('is_active', true)
+            ->take(4)
             ->get();
 
-        // Ambil kategori secara otomatis dari produk yang tersedia
-        $categories = $productData
-            ->pluck('category.name')
-            ->filter()
-            ->unique()
-            ->values()
-            ->all();
+        // Cek apakah produk ini difavoritkan user yang login
+        $isFavorited = false;
+        if (auth()->check()) {
+            $isFavorited = auth()->user()->favorites()
+                ->where('product_id', $product->id)
+                ->exists();
+        }
 
-        // Ambil daftar ID produk favorit milik customer yang login
-        $favoriteIds = auth()->check()
-            ? auth()->user()->favorites()->pluck('product_id')->all()
-            : [];
-
-        // Sesuaikan data database dengan struktur yang digunakan tampilan
-        $products = $productData->map(function ($product) use ($promoProductNames, $favoriteIds) {
-            $isPromo = in_array($product->name, $promoProductNames, true);
-
-            return [
-                'id' => $product->id,
-                'slug' => $product->slug,
-                'name' => $product->name,
-                'category' => $product->category?->name ?? 'Uncategorized',
-                'description' => $product->description ?? '',
-                'price' => (float) $product->price,
-                'stock' => $product->stock,
-                'is_promo' => $isPromo,
-                'is_favorited' => in_array($product->id, $favoriteIds, true),
-                'label' => $isPromo ? 'PROMO SPESIAL' : null,
-                'image' => $product->image_url,
-            ];
-        })->values();
-
-        return view('product', compact('products', 'categories', 'promoOnly', 'activePromos'));
+        return view('customers.products.show', compact('product', 'related', 'isFavorited'));
     }
 }

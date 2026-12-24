@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Customer;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\Promo;
 use Illuminate\Http\Request;
 
 class ProductController extends Controller
@@ -15,9 +16,8 @@ class ProductController extends Controller
     public function index(Request $request)
     {
         $categories = Category::all();
-        $query      = Product::where('is_available', true)
-            ->where('is_active', true)
-            ->with('category');
+        $promos     = Promo::active()->latest()->get();
+        $query      = Product::where('is_active', true)->with('category');
 
         if ($request->filled('category')) {
             $query->whereHas('category', function ($q) use ($request) {
@@ -31,7 +31,7 @@ class ProductController extends Controller
 
         $products = $query->latest()->paginate(12)->withQueryString();
 
-        return view('customers.products.index', compact('products', 'categories'));
+        return view('customers.products.index', compact('products', 'categories', 'promos'));
     }
 
     /**
@@ -44,7 +44,6 @@ class ProductController extends Controller
         // Related products dari kategori yang sama
         $related = Product::where('category_id', $product->category_id)
             ->where('id', '!=', $product->id)
-            ->where('is_available', true)
             ->where('is_active', true)
             ->take(4)
             ->get();

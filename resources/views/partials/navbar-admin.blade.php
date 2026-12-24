@@ -22,6 +22,12 @@
                     Produk
                 </a>
 
+                {{-- Promo --}}
+                <a href="{{ route('admin.promos.index') }}"
+                    class="text-sm font-semibold transition {{ request()->routeIs('admin.promos*') ? 'text-[#93BC56]' : 'text-black hover:text-[#93BC56]' }}">
+                    Promo
+                </a>
+
                 {{-- Reports --}}
                 <a href="{{ route('admin.reports') }}"
                     class="text-sm font-semibold transition {{ request()->routeIs('admin.reports*') ? 'text-[#93BC56]' : 'text-black hover:text-[#93BC56]' }}">
@@ -182,6 +188,11 @@
         <a href="{{ route('admin.products.index') }}"
             class="block px-3 py-2 rounded-xl text-sm font-semibold transition {{ request()->routeIs('admin.products*') ? 'text-[#93BC56]' : 'text-black hover:text-[#93BC56]' }}">
             Produk
+        </a>
+
+        <a href="{{ route('admin.promos.index') }}"
+            class="block px-3 py-2 rounded-xl text-sm font-semibold transition {{ request()->routeIs('admin.promos*') ? 'text-[#93BC56]' : 'text-black hover:text-[#93BC56]' }}">
+            Promo
         </a>
 
         <a href="{{ route('admin.reports') }}"

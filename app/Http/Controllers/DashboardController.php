@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Category;
 use App\Models\CashierOrder;
 use App\Models\CashierOrderItem;
-use App\Models\Order;
+use App\Models\Category;
 use App\Models\Product;
+use App\Models\Promo;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -32,13 +32,8 @@ class DashboardController extends Controller
         }
 
         if ($user->role === 'customer') {
-            $recentOrders = Order::with('items')
-                ->where('user_id', $user->id)
-                ->latest()
-                ->take(9)
-                ->get();
-
-            return view('customers.dashboard', compact('recentOrders'));
+            $promos = Promo::active()->latest()->get();
+            return view('customers.dashboard', compact('promos'));
         }
 
         abort(403, 'Unauthorized access.');

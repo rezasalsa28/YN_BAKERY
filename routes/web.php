@@ -1,12 +1,14 @@
 <?php
 
-use App\Http\Controllers\ProfileController;
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\CashierMenuController;
 use App\Http\Controllers\AdminProductController;
+use App\Http\Controllers\AdminPromoController;
+use App\Http\Controllers\CashierMenuController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProfileController;
 use App\Models\Product;
+use App\Models\Promo;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 
 Route::get('/', function () {
@@ -16,6 +18,7 @@ Route::get('/', function () {
         ->orderByDesc('id')
         ->take(3)
         ->get();
+    $promos = Promo::active()->latest()->get();
 
     if ($featuredProducts->isEmpty()) {
         $featuredProducts = Product::with('category')
@@ -25,7 +28,7 @@ Route::get('/', function () {
             ->get();
     }
 
-    return view('welcome', compact('featuredProducts'));
+    return view('welcome', compact('featuredProducts', 'promos'));
 });
 
 Route::get('/dashboard', [DashboardController::class, 'index'])
@@ -48,6 +51,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // Promo
+    Route::get('/promos', [AdminPromoController::class, 'index'])->name('admin.promos.index');
+    Route::get('/promos/create', [AdminPromoController::class, 'create'])->name('admin.promos.create');
+    Route::post('/promos', [AdminPromoController::class, 'store'])->name('admin.promos.store');
+    Route::get('/promos/{promo}/edit', [AdminPromoController::class, 'edit'])->name('admin.promos.edit');
+    Route::put('/promos/{promo}', [AdminPromoController::class, 'update'])->name('admin.promos.update');
+    Route::delete('/promos/{promo}', [AdminPromoController::class, 'destroy'])->name('admin.promos.destroy');
 });
 
 require __DIR__ . '/auth.php';
@@ -55,10 +66,6 @@ require __DIR__ . '/auth.php';
 
 // Customer Routes
 Route::middleware(['auth'])->prefix('customer')->name('customer.')->group(function () {
-    Route::get('/dashboard', [\App\Http\Controllers\DashboardController::class, 'index'])->name('dashboard');
-    Route::get('/products', [\App\Http\Controllers\Customer\ProductController::class, 'index'])->name('products.index');
-    Route::get('/products/{product:slug}', [\App\Http\Controllers\Customer\ProductController::class, 'show'])->name('products.show');
-
     // Keranjang
     Route::get('/cart', [\App\Http\Controllers\Customer\CartController::class, 'index'])->name('cart.index');
     Route::post('/cart', [\App\Http\Controllers\Customer\CartController::class, 'store'])->name('cart.store');
