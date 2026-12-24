@@ -100,8 +100,11 @@
                                     {{-- Item Info --}}
                                     <div class="flex items-center gap-3.5 flex-1 min-w-0">
                                         <div class="w-14 h-14 bg-[#EEFED7] rounded-xl flex items-center justify-center shrink-0 border border-[#ABCB78]/30 overflow-hidden">
-                                            @if (!empty($item['image']))
-                                                <img src="{{ asset('storage/' . $item['image']) }}" alt="{{ $item['name'] }}" class="w-full h-full object-cover">
+                                            @php
+                                                $cartImg = \App\Models\Product::resolveImageUrl($item['image'] ?? null);
+                                            @endphp
+                                            @if ($cartImg)
+                                                <img src="{{ $cartImg }}" alt="{{ $item['name'] }}" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='{{ asset('images/logoyn.png') }}'; this.className='w-8 h-8 object-contain opacity-70';">
                                             @else
                                                 <svg class="w-6 h-6 text-[#9ABC6B]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
@@ -198,16 +201,19 @@
                                 </label>
                                 <div class="grid grid-cols-2 gap-3">
                                     <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 cursor-pointer has-[:checked]:border-[#93BC56] has-[:checked]:bg-[#EEFED7]/40 transition">
-                                        <input type="radio" name="payment_method" value="cash" checked
+                                        <input type="radio" name="payment_method" value="cash" {{ old('payment_method', 'cash') === 'cash' ? 'checked' : '' }}
                                             class="text-[#93BC56] focus:ring-[#93BC56]">
                                         <span class="text-sm font-medium text-gray-700">Tunai (Cash)</span>
                                     </label>
                                     <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 cursor-pointer has-[:checked]:border-[#93BC56] has-[:checked]:bg-[#EEFED7]/40 transition">
-                                        <input type="radio" name="payment_method" value="transfer"
+                                        <input type="radio" name="payment_method" value="qris" {{ old('payment_method') === 'qris' ? 'checked' : '' }}
                                             class="text-[#93BC56] focus:ring-[#93BC56]">
-                                        <span class="text-sm font-medium text-gray-700">Transfer Bank</span>
+                                        <span class="text-sm font-medium text-gray-700">QRIS</span>
                                     </label>
                                 </div>
+                                @error('payment_method')
+                                    <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
+                                @enderror
                             </div>
 
                             {{-- Total Bill Info --}}
@@ -220,46 +226,47 @@
                                 </div>
                             </div>
 
-                            {{-- Amount Paid Input --}}
-                            <div class="mb-4">
-                                <label class="block text-xs font-semibold text-[#9ABC6B] uppercase tracking-wider mb-1.5">
-                                    Nominal Bayar (Rp) *
+                            {{-- QRIS Info Box (Shown when QRIS is selected) --}}
+                            <div id="qris-info-box" class="hidden p-4 rounded-xl border border-[#ABCB78] bg-[#EEFED7]/50 mb-4">
+                                <p class="text-xs font-bold text-[#486622] uppercase tracking-wider">
+                                    Pembayaran Non-Tunai (QRIS)
+                                </p>
+                                <p class="text-xs text-gray-600 mt-1 leading-relaxed">
+                                    Arahkan pelanggan untuk scan QRIS fisik di meja kasir sebesar
+                                    <strong class="text-[#486622]">Rp {{ number_format($totalAmount, 0, ',', '.') }}</strong>.
+                                    Pastikan mutasi dana sudah masuk sebelum memproses transaksi.
+                                </p>
+                            </div>
+
+                            {{-- Amount Paid Input (Cash Only: Free Input + Auto Change + Validation) --}}
+                            <div id="cash-payment-fields" class="mb-4">
+                                <label for="amount_paid_display" class="block text-xs font-semibold text-[#9ABC6B] uppercase tracking-wider mb-1.5">
+                                    Nominal Bayar Bebas (Rp) *
                                 </label>
                                 <div class="relative">
-                                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 font-semibold text-sm">Rp</span>
-                                    <input type="number" id="amount_paid" name="amount_paid" min="{{ $totalAmount }}" step="500"
-                                        required value="{{ old('amount_paid', $totalAmount) }}"
-                                        class="w-full pl-11 pr-4 py-2.5 rounded-xl border border-gray-200 focus:border-[#93BC56] focus:ring-1 focus:ring-[#93BC56] text-base font-bold text-gray-800 transition">
+                                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 font-bold text-sm">Rp</span>
+                                    <input type="text"
+                                        id="amount_paid_display"
+                                        inputmode="numeric"
+                                        autocomplete="off"
+                                        placeholder="Masukkan nominal bayar (mis. 10.000 atau 250.000)"
+                                        value="{{ old('amount_paid') ? number_format((float) old('amount_paid'), 0, ',', '.') : '' }}"
+                                        class="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-300 focus:border-[#93BC56] focus:ring-2 focus:ring-[#93BC56]/25 text-base font-bold text-gray-800 transition">
+                                    <input type="hidden" id="amount_paid" name="amount_paid" value="{{ old('amount_paid', '') }}">
                                 </div>
+                                <p class="text-[11px] text-gray-500 mt-1.5">
+                                    Ketik nominal bebas (mendukung nominal kecil seperti Rp 10.000 maupun besar di atas Rp 200.000).
+                                </p>
+                                <p id="payment-validation-msg" class="hidden text-xs font-semibold text-rose-600 mt-1.5"></p>
                                 @error('amount_paid')
                                     <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
                                 @enderror
-
-                                {{-- Quick Buttons --}}
-                                <div class="flex flex-wrap gap-1.5 mt-2.5">
-                                    <button type="button" onclick="setAmountPaid({{ $totalAmount }})"
-                                        class="px-2.5 py-1 text-xs font-medium rounded-lg bg-[#EEFED7] text-[#93BC56] border border-[#ABCB78]/50 hover:bg-[#ABCB78]/30 transition">
-                                        Uang Pas
-                                    </button>
-                                    <button type="button" onclick="setAmountPaid(50000)"
-                                        class="px-2.5 py-1 text-xs font-medium rounded-lg bg-gray-100 text-gray-600 hover:bg-gray-200 transition">
-                                        50.000
-                                    </button>
-                                    <button type="button" onclick="setAmountPaid(100000)"
-                                        class="px-2.5 py-1 text-xs font-medium rounded-lg bg-gray-100 text-gray-600 hover:bg-gray-200 transition">
-                                        100.000
-                                    </button>
-                                    <button type="button" onclick="setAmountPaid(200000)"
-                                        class="px-2.5 py-1 text-xs font-medium rounded-lg bg-gray-100 text-gray-600 hover:bg-gray-200 transition">
-                                        200.000
-                                    </button>
-                                </div>
                             </div>
 
-                            {{-- Change / Kembalian Live Calculation --}}
-                            <div class="p-3.5 rounded-xl border border-dashed border-[#ABCB78] bg-[#FFFFFF] mb-4">
+                            {{-- Change / Kembalian Live Calculation (Cash Only) --}}
+                            <div id="change-box" class="p-3.5 rounded-xl border border-dashed border-[#ABCB78] bg-[#FFFFFF] mb-4 transition">
                                 <div class="flex justify-between items-center text-sm">
-                                    <span class="text-gray-500 font-medium">Uang Kembalian</span>
+                                    <span class="text-gray-600 font-medium" id="label-change-title">Uang Kembalian</span>
                                     <span class="text-lg font-bold text-[#93BC56]" id="label-change">
                                         Rp 0
                                     </span>
@@ -297,44 +304,130 @@
 
 @push('scripts')
     <script>
-        const totalAmount = {{ $totalAmount ?? 0 }};
-        const amountPaidInput = document.getElementById('amount_paid');
+        const totalAmount = {{ (float) ($totalAmount ?? 0) }};
+        const checkoutForm = document.getElementById('checkout-form');
+        const paymentRadios = document.querySelectorAll('input[name="payment_method"]');
+        const cashPaymentFields = document.getElementById('cash-payment-fields');
+        const qrisInfoBox = document.getElementById('qris-info-box');
+        const amountPaidDisplay = document.getElementById('amount_paid_display');
+        const amountPaidHidden = document.getElementById('amount_paid');
+        const labelChangeTitle = document.getElementById('label-change-title');
         const labelChange = document.getElementById('label-change');
+        const changeBox = document.getElementById('change-box');
+        const validationMsg = document.getElementById('payment-validation-msg');
         const btnSubmit = document.getElementById('btn-submit');
 
         function formatRupiah(number) {
-            return new Intl.NumberFormat('id-ID', {
-                style: 'currency',
-                currency: 'IDR',
-                minimumFractionDigits: 0
-            }).format(number);
+            return 'Rp ' + Math.round(number).toLocaleString('id-ID');
         }
 
-        function calculateChange() {
-            if (!amountPaidInput) return;
-            const paid = parseFloat(amountPaidInput.value) || 0;
+        function parseDigits(value) {
+            const cleaned = String(value || '').replace(/\D/g, '');
+            return cleaned === '' ? null : parseInt(cleaned, 10);
+        }
+
+        function getSelectedPaymentMethod() {
+            const checked = document.querySelector('input[name="payment_method"]:checked');
+            return checked ? checked.value : 'cash';
+        }
+
+        function updatePaymentState() {
+            const method = getSelectedPaymentMethod();
+
+            if (method === 'qris') {
+                if (cashPaymentFields) cashPaymentFields.classList.add('hidden');
+                if (changeBox) changeBox.classList.add('hidden');
+                if (qrisInfoBox) qrisInfoBox.classList.remove('hidden');
+                if (amountPaidHidden) amountPaidHidden.value = '';
+                if (validationMsg) {
+                    validationMsg.classList.add('hidden');
+                    validationMsg.innerText = '';
+                }
+                if (btnSubmit) {
+                    btnSubmit.disabled = false;
+                    btnSubmit.classList.remove('opacity-50', 'cursor-not-allowed');
+                }
+                return true;
+            }
+
+            if (cashPaymentFields) cashPaymentFields.classList.remove('hidden');
+            if (changeBox) changeBox.classList.remove('hidden');
+            if (qrisInfoBox) qrisInfoBox.classList.add('hidden');
+
+            if (!amountPaidDisplay || !amountPaidHidden) return false;
+
+            const paid = parseDigits(amountPaidDisplay.value);
+
+            if (paid === null) {
+                amountPaidHidden.value = '';
+                amountPaidDisplay.value = '';
+                labelChangeTitle.innerText = 'Uang Kembalian';
+                labelChange.innerText = 'Rp 0';
+                labelChange.className = 'text-lg font-bold text-gray-400';
+                changeBox.className = 'p-3.5 rounded-xl border border-dashed border-gray-300 bg-[#FFFFFF] mb-4 transition';
+                amountPaidDisplay.classList.remove('border-rose-500', 'focus:border-rose-500');
+                validationMsg.innerText = 'Masukkan nominal bayar terlebih dahulu.';
+                validationMsg.classList.remove('hidden');
+                if (btnSubmit) {
+                    btnSubmit.disabled = true;
+                    btnSubmit.classList.add('opacity-50', 'cursor-not-allowed');
+                }
+                return false;
+            }
+
+            amountPaidHidden.value = paid;
+            amountPaidDisplay.value = paid.toLocaleString('id-ID');
+
             const change = paid - totalAmount;
 
-            if (change >= 0) {
-                labelChange.innerText = formatRupiah(change);
-                labelChange.className = 'text-lg font-bold text-[#93BC56]';
-                if (btnSubmit) btnSubmit.disabled = false;
-            } else {
+            if (change < 0) {
+                labelChangeTitle.innerText = 'Status Pembayaran';
                 labelChange.innerText = 'Kurang ' + formatRupiah(Math.abs(change));
-                labelChange.className = 'text-lg font-bold text-red-500';
+                labelChange.className = 'text-lg font-bold text-rose-600';
+                changeBox.className = 'p-3.5 rounded-xl border border-dashed border-rose-300 bg-rose-50/60 mb-4 transition';
+                amountPaidDisplay.classList.add('border-rose-500', 'focus:border-rose-500');
+                validationMsg.innerText = 'Nominal bayar kurang dari total tagihan (' + formatRupiah(totalAmount) + '). Kekurangan: ' + formatRupiah(Math.abs(change));
+                validationMsg.classList.remove('hidden');
+                if (btnSubmit) {
+                    btnSubmit.disabled = true;
+                    btnSubmit.classList.add('opacity-50', 'cursor-not-allowed');
+                }
+                return false;
             }
+
+            labelChangeTitle.innerText = 'Uang Kembalian';
+            labelChange.innerText = formatRupiah(change);
+            labelChange.className = 'text-lg font-bold text-[#486622]';
+            changeBox.className = 'p-3.5 rounded-xl border border-dashed border-[#ABCB78] bg-[#EEFED7]/30 mb-4 transition';
+            amountPaidDisplay.classList.remove('border-rose-500', 'focus:border-rose-500');
+            validationMsg.classList.add('hidden');
+            validationMsg.innerText = '';
+            if (btnSubmit) {
+                btnSubmit.disabled = false;
+                btnSubmit.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+            return true;
         }
 
-        function setAmountPaid(val) {
-            if (!amountPaidInput) return;
-            amountPaidInput.value = val;
-            calculateChange();
+        paymentRadios.forEach(radio => {
+            radio.addEventListener('change', updatePaymentState);
+        });
+
+        if (amountPaidDisplay) {
+            amountPaidDisplay.addEventListener('input', updatePaymentState);
         }
 
-        if (amountPaidInput) {
-            amountPaidInput.addEventListener('input', calculateChange);
-            // Initial call
-            calculateChange();
+        updatePaymentState();
+
+        if (checkoutForm) {
+            checkoutForm.addEventListener('submit', function (e) {
+                if (!updatePaymentState()) {
+                    e.preventDefault();
+                    if (getSelectedPaymentMethod() === 'cash') {
+                        amountPaidDisplay?.focus();
+                    }
+                }
+            });
         }
     </script>
 @endpush

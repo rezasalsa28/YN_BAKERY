@@ -5,18 +5,34 @@
         <div class="max-w-7xl mx-auto px-6 lg:px-8">
 
             {{-- HEADER --}}
-            <div class="mb-8">
-                <p class="text-sm font-semibold text-[#9ABC6B] uppercase tracking-wider">
-                    Cashier Dashboard
-                </p>
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
+                <div>
+                    <p class="text-sm font-semibold text-[#9ABC6B] uppercase tracking-wider">
+                        Cashier Dashboard
+                    </p>
 
-                <h1 class="text-3xl font-bold text-[#93BC56] mt-1">
-                    Hello, {{ auth()->user()->name }}!
-                </h1>
+                    <h1 class="text-3xl font-bold text-[#486622] mt-1">
+                        Halo, {{ auth()->user()->name }}!
+                    </h1>
 
-                <p class="text-gray-600 mt-2">
-                    Manage customer orders and daily transactions smoothly.
-                </p>
+                    <p class="text-gray-600 mt-2">
+                        Kelola transaksi penjualan kasir Roemah Roti dengan cepat dan rapi.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <a href="{{ route('cashier.menu') }}"
+                        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#93BC56] hover:bg-[#7D9F48] text-white font-bold text-xs shadow-sm transition">
+                        <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                        <span>Buka Kasir POS</span>
+                    </a>
+
+                    <a href="{{ route('cashier.purchase-history') }}"
+                        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white border border-[#ABCB78] text-[#486622] font-bold text-xs hover:bg-[#EEFED7] transition">
+                        <i data-lucide="receipt" class="w-4 h-4 text-[#93BC56]"></i>
+                        <span>Riwayat Transaksi</span>
+                    </a>
+                </div>
             </div>
 
             {{-- STATISTICS --}}
@@ -53,14 +69,18 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
 
-                    @foreach ([['All Orders', 'View all customer orders', 'receipt'], ['Payment Verification', 'Check customer payment proof', 'wallet'], ['Order Status', 'Update order processing status', 'clipboard-check']] as $menu)
-                        <a href="#" class="border border-[#ABCB78]/30 rounded-xl p-5 hover:bg-[#EEFED7]/50 hover:border-[#ABCB78] transition group">
+                    @foreach ([
+                        ['Kasir POS (Pilih Menu)', 'Buat transaksi penjualan baru & tambah ke keranjang', 'shopping-cart', route('cashier.menu')],
+                        ['Keranjang & Pembayaran', 'Proses pembayaran pelanggan dan hitung kembalian', 'wallet', route('cashier.cart')],
+                        ['Riwayat & Cetak Struk', 'Lihat riwayat transaksi kasir dan cetak struk Roemah Roti', 'receipt', route('cashier.purchase-history')],
+                    ] as $menu)
+                        <a href="{{ $menu[3] }}" class="border border-[#ABCB78]/30 rounded-xl p-5 hover:bg-[#EEFED7]/50 hover:border-[#ABCB78] transition group">
 
                             <div class="w-10 h-10 rounded-lg bg-[#EEFED7] flex items-center justify-center mb-3 group-hover:bg-[#ABCB78]/30 transition">
                                 <i data-lucide="{{ $menu[2] }}" class="w-5 h-5 text-[#93BC56]"></i>
                             </div>
 
-                            <h3 class="font-bold text-[#93BC56] group-hover:text-[#7A9C46] transition">
+                            <h3 class="font-bold text-[#486622] group-hover:text-[#7A9C46] transition">
                                 {{ $menu[0] }}
                             </h3>
 

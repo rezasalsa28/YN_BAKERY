@@ -197,20 +197,24 @@
 
                                         {{-- Paid & Change --}}
                                         <td class="py-4 px-5 text-right text-xs">
-                                            <div class="text-gray-700 font-medium">Byr: Rp {{ number_format($order->amount_paid, 0, ',', '.') }}</div>
-                                            <div class="text-[#93BC56] font-semibold text-[11px]">Kmb: Rp {{ number_format($order->change_amount, 0, ',', '.') }}</div>
+                                            @if ($order->payment_method === 'cash')
+                                                <div class="text-gray-700 font-medium">Byr: Rp {{ number_format($order->amount_paid, 0, ',', '.') }}</div>
+                                                <div class="text-[#93BC56] font-semibold text-[11px]">Kmb: Rp {{ number_format($order->change_amount, 0, ',', '.') }}</div>
+                                            @else
+                                                <span class="text-blue-600 font-semibold">Lunas Non-Tunai</span>
+                                            @endif
                                         </td>
 
                                         {{-- Actions --}}
                                         <td class="py-4 px-5 text-center">
                                             <button type="button" onclick="showOrderDetail({{ $order->id }})"
-                                                class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FFFFFF] text-[#93BC56] border border-[#ABCB78]
-                                                       hover:bg-[#EEFED7] transition rounded-lg text-xs font-semibold shadow-sm">
+                                                class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FFFFFF] text-[#486622] border border-[#ABCB78]
+                                                       hover:bg-[#EEFED7] transition rounded-lg text-xs font-semibold shadow-sm cursor-pointer">
                                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                          d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
                                                 </svg>
-                                                Rincian
+                                                Preview & Cetak Struk
                                             </button>
                                         </td>
                                     </tr>
@@ -231,159 +235,31 @@
         </div>
     </div>
 
-    {{-- MODAL DETAIL & STRUK --}}
-    <div id="modal-detail" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border border-[#ABCB78]/40 animate-fade-in">
-            <div class="bg-[#EEFED7] px-6 py-4 border-b border-[#ABCB78]/40 flex items-center justify-between">
-                <div>
-                    <h3 class="font-bold text-[#93BC56] text-base" id="modal-invoice">Struk Transaksi Kasir</h3>
-                    <p class="text-xs text-gray-500" id="modal-date">-</p>
-                </div>
-                <button type="button" onclick="closeModal()" class="text-gray-400 hover:text-gray-600 text-lg font-bold">
-                    ✕
-                </button>
-            </div>
-
-            <div class="p-6 max-h-[70vh] overflow-y-auto" id="printable-receipt">
-                {{-- Header Receipt --}}
-                <div class="text-center pb-4 border-b border-dashed border-gray-300">
-                    <h2 class="text-xl font-black text-[#93BC56]">YN BAKERY</h2>
-                    <p class="text-[11px] text-gray-500">Freshly Baked With Love</p>
-                    <p class="text-[10px] text-gray-400 mt-0.5">Jl. Toko Roti Bakery No. 1, Kota Anda</p>
-                </div>
-
-                {{-- Order Meta --}}
-                <div class="py-3 text-xs space-y-1 border-b border-dashed border-gray-300 text-gray-600">
-                    <div class="flex justify-between">
-                        <span>Invoice:</span>
-                        <span class="font-bold text-gray-800" id="modal-detail-invoice">-</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span>Pelanggan:</span>
-                        <span class="font-semibold text-gray-800" id="modal-detail-customer">-</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span>Metode Bayar:</span>
-                        <span class="uppercase font-semibold" id="modal-detail-payment">-</span>
-                    </div>
-                </div>
-
-                {{-- Items Table --}}
-                <div class="py-3 border-b border-dashed border-gray-300">
-                    <div class="text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Item Pesanan:</div>
-                    <div class="space-y-2 text-xs" id="modal-detail-items">
-                        {{-- Items loaded via JS --}}
-                    </div>
-                </div>
-
-                {{-- Totals --}}
-                <div class="py-3 space-y-1.5 text-xs text-gray-700">
-                    <div class="flex justify-between text-sm font-black text-[#93BC56]">
-                        <span>TOTAL TAGIHAN:</span>
-                        <span id="modal-detail-total">Rp 0</span>
-                    </div>
-                    <div class="flex justify-between text-gray-600">
-                        <span>Bayar (Uang Diterima):</span>
-                        <span id="modal-detail-paid">Rp 0</span>
-                    </div>
-                    <div class="flex justify-between font-bold text-gray-800">
-                        <span>Kembalian:</span>
-                        <span id="modal-detail-change">Rp 0</span>
-                    </div>
-                </div>
-
-                {{-- Footer Receipt --}}
-                <div class="text-center pt-4 border-t border-dashed border-gray-300">
-                    <p class="text-[11px] text-gray-500 italic">Terima kasih atas kunjungan Anda!</p>
-                    <p class="text-[10px] text-gray-400 mt-0.5">Barang yang sudah dibeli tidak dapat ditukar.</p>
-                </div>
-            </div>
-
-            {{-- Modal Buttons --}}
-            <div class="bg-gray-50 px-6 py-3 border-t border-gray-100 flex items-center justify-end gap-2.5">
-                <button type="button" onclick="closeModal()"
-                    class="px-4 py-2 rounded-xl text-xs font-semibold text-gray-600 bg-white border border-gray-200 hover:bg-gray-100 transition">
-                    Tutup
-                </button>
-                <button type="button" onclick="printReceipt()"
-                    class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#93BC56] hover:bg-[#7da64a] transition flex items-center gap-1.5 shadow-sm">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-                    </svg>
-                    Cetak Struk
-                </button>
-            </div>
-        </div>
-    </div>
+    @include('partials.receipt-modal')
 @endsection
 
 @push('scripts')
     <script>
-        function formatRupiah(number) {
-            return new Intl.NumberFormat('id-ID', {
-                style: 'currency',
-                currency: 'IDR',
-                minimumFractionDigits: 0
-            }).format(number);
-        }
-
         function showOrderDetail(orderId) {
             fetch(`/cashier/orders/${orderId}`)
-                .then(res => res.json())
-                .then(data => {
-                    document.getElementById('modal-invoice').innerText = 'Struk ' + data.invoice_number;
-                    document.getElementById('modal-date').innerText = new Date(data.created_at).toLocaleString('id-ID');
-                    document.getElementById('modal-detail-invoice').innerText = data.invoice_number;
-                    document.getElementById('modal-detail-customer').innerText = data.customer_name;
-                    document.getElementById('modal-detail-payment').innerText = data.payment_method;
-                    document.getElementById('modal-detail-total').innerText = formatRupiah(data.total_amount);
-                    document.getElementById('modal-detail-paid').innerText = formatRupiah(data.amount_paid);
-                    document.getElementById('modal-detail-change').innerText = formatRupiah(data.change_amount);
-
-                    const itemsContainer = document.getElementById('modal-detail-items');
-                    itemsContainer.innerHTML = '';
-
-                    data.items.forEach(item => {
-                        const row = document.createElement('div');
-                        row.className = 'flex justify-between items-center text-xs';
-                        row.innerHTML = `
-                            <div>
-                                <span class="font-medium text-gray-800">${item.product_name}</span>
-                                <span class="text-gray-400 block text-[10px]">${item.quantity} x ${formatRupiah(item.product_price)}</span>
-                            </div>
-                            <span class="font-semibold text-gray-700">${formatRupiah(item.subtotal)}</span>
-                        `;
-                        itemsContainer.appendChild(row);
-                    });
-
-                    document.getElementById('modal-detail').classList.remove('hidden');
+                .then(res => {
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    return res.json();
                 })
-                .catch(err => {
+                .then(data => {
+                    if (typeof window.openReceiptModal === 'function') {
+                        window.openReceiptModal(data);
+                    }
+                })
+                .catch(() => {
                     alert('Gagal mengambil data rincian transaksi.');
                 });
         }
 
-        function closeModal() {
-            document.getElementById('modal-detail').classList.add('hidden');
-        }
-
-        function printReceipt() {
-            const printContents = document.getElementById('printable-receipt').innerHTML;
-            const originalContents = document.body.innerHTML;
-
-            const printWindow = window.open('', '', 'height=600,width=450');
-            printWindow.document.write('<html><head><title>Struk Pembelian Kasir</title>');
-            printWindow.document.write('<style>body { font-family: monospace; padding: 20px; font-size: 12px; } .text-center { text-align: center; } .flex { display: flex; justify-content: space-between; } .border-b { border-bottom: 1px dashed #ccc; padding-bottom: 8px; margin-bottom: 8px; } .font-bold { font-weight: bold; } </style>');
-            printWindow.document.write('</head><body>');
-            printWindow.document.write(printContents);
-            printWindow.document.write('</body></html>');
-            printWindow.document.close();
-            printWindow.focus();
-            setTimeout(() => {
-                printWindow.print();
-                printWindow.close();
-            }, 300);
-        }
+        @if (session('print_order_id'))
+        document.addEventListener('DOMContentLoaded', function () {
+            showOrderDetail({{ (int) session('print_order_id') }});
+        });
+        @endif
     </script>
 @endpush

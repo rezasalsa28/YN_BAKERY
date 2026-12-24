@@ -157,9 +157,15 @@ class CashierMenuController extends Controller
     {
         $request->validate([
             'customer_name' => 'nullable|string|max:255',
-            'payment_method' => 'required|in:cash,transfer',
-            'amount_paid' => 'required|numeric|min:0',
+            'payment_method' => 'required|in:cash,qris',
+            'amount_paid' => 'required_if:payment_method,cash|nullable|numeric|min:0',
             'notes' => 'nullable|string|max:500',
+        ], [
+            'payment_method.required' => 'Metode pembayaran wajib dipilih.',
+            'payment_method.in' => 'Metode pembayaran harus Tunai (Cash) atau QRIS.',
+            'amount_paid.required_if' => 'Nominal bayar wajib diisi untuk pembayaran tunai.',
+            'amount_paid.numeric' => 'Nominal bayar harus berupa angka.',
+            'amount_paid.min' => 'Nominal bayar tidak boleh kurang dari 0.',
         ]);
 
         $cart = session()->get('cashier_cart', []);
@@ -175,13 +181,23 @@ class CashierMenuController extends Controller
             $totalAmount += $item['price'] * $item['quantity'];
         }
 
-        // Validate amount paid
-        if ($request->amount_paid < $totalAmount) {
-            return redirect()->route('cashier.cart')
-                ->with('error', 'Jumlah bayar tidak mencukupi! Total: Rp ' . number_format($totalAmount, 0, ',', '.'));
-        }
+        $isQris = $request->payment_method === 'qris';
 
-        $changeAmount = $request->amount_paid - $totalAmount;
+        if ($isQris) {
+            $amountPaid = $totalAmount;
+            $changeAmount = 0;
+        } else {
+            $amountPaid = (float) ($request->amount_paid ?? 0);
+
+            // Validate amount paid for cash transactions
+            if ($request->amount_paid === null || $request->amount_paid === '' || $amountPaid < $totalAmount) {
+                return redirect()->route('cashier.cart')
+                    ->withInput()
+                    ->with('error', 'Jumlah bayar tidak mencukupi! Total: Rp ' . number_format($totalAmount, 0, ',', '.'));
+            }
+
+            $changeAmount = $amountPaid - $totalAmount;
+        }
 
         DB::beginTransaction();
 
@@ -192,7 +208,7 @@ class CashierMenuController extends Controller
                 'cashier_id' => Auth::id(),
                 'customer_name' => $request->customer_name ?: 'Walk-in Customer',
                 'total_amount' => $totalAmount,
-                'amount_paid' => $request->amount_paid,
+                'amount_paid' => $amountPaid,
                 'change_amount' => $changeAmount,
                 'payment_method' => $request->payment_method,
                 'notes' => $request->notes,
@@ -221,8 +237,13 @@ class CashierMenuController extends Controller
             // Clear cart
             session()->forget('cashier_cart');
 
+            $successMessage = $isQris
+                ? 'Transaksi QRIS berhasil! Invoice: ' . $order->invoice_number . ' | Total: Rp ' . number_format($totalAmount, 0, ',', '.')
+                : 'Transaksi berhasil! Invoice: ' . $order->invoice_number . ' | Kembalian: Rp ' . number_format($changeAmount, 0, ',', '.');
+
             return redirect()->route('cashier.purchase-history')
-                ->with('success', 'Transaksi berhasil! Invoice: ' . $order->invoice_number . ' | Kembalian: Rp ' . number_format($changeAmount, 0, ',', '.'));
+                ->with('print_order_id', $order->id)
+                ->with('success', $successMessage);
 
         } catch (\Exception $e) {
             DB::rollBack();
@@ -287,7 +308,7 @@ class CashierMenuController extends Controller
     public function orderDetail($id)
     {
         $order = CashierOrder::where('cashier_id', Auth::id())
-            ->with('items')
+            ->with(['items', 'cashier'])
             ->findOrFail($id);
 
         return response()->json($order);

@@ -22,59 +22,96 @@
                     <p class="text-gray-500 mt-1 text-sm">Pilih produk dari menu untuk ditambahkan ke keranjang.</p>
                 </div>
 
-                <a href="{{ route('cashier.cart') }}"
-                    class="inline-flex items-center gap-2 px-6 py-3 bg-[#93BC56] text-white font-semibold rounded-xl
-                           hover:bg-[#7da64a] transition shadow-sm self-start md:self-auto">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                              d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z"/>
-                    </svg>
-                    Keranjang
-                    @if ($cartCount > 0)
-                        <span class="bg-white text-[#93BC56] text-xs font-bold px-2 py-0.5 rounded-full">{{ $cartCount }}</span>
-                    @endif
-                </a>
+                <div class="flex flex-wrap items-center gap-3 self-start md:self-auto">
+                    <a href="{{ route('cashier.purchase-history') }}"
+                        class="inline-flex items-center gap-2 px-4 py-3 bg-white text-[#486622] font-semibold rounded-xl
+                               border border-[#ABCB78] hover:bg-[#EEFED7] transition shadow-sm text-sm">
+                        <svg class="w-4 h-4 text-[#93BC56]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                        </svg>
+                        Riwayat Transaksi
+                    </a>
+
+                    <a href="{{ route('cashier.cart') }}"
+                        class="inline-flex items-center gap-2 px-6 py-3 bg-[#93BC56] text-white font-semibold rounded-xl
+                               hover:bg-[#7da64a] transition shadow-sm">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z"/>
+                        </svg>
+                        Keranjang
+                        @if ($cartCount > 0)
+                            <span class="bg-white text-[#93BC56] text-xs font-bold px-2 py-0.5 rounded-full">{{ $cartCount }}</span>
+                        @endif
+                    </a>
+                </div>
             </div>
 
             {{-- SEARCH & FILTER BAR --}}
-            <div class="bg-[#FFFFFF] rounded-xl border border-[#ABCB78]/30 p-5 mb-8 shadow-sm">
-                <form method="GET" action="{{ route('cashier.menu') }}" class="flex flex-col md:flex-row gap-4">
-                    {{-- Search --}}
-                    <div class="flex-1 relative">
-                        <svg class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none"
-                             stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                        </svg>
-                        <input type="text" name="search" value="{{ $search }}"
-                               placeholder="Cari nama produk..."
-                               class="w-full pl-10 pr-4 py-2.5 rounded-lg border border-gray-200 focus:border-[#93BC56]
-                                      focus:ring-[#93BC56] focus:ring-1 text-sm transition">
-                    </div>
+            <div class="bg-[#FFFFFF] rounded-2xl border border-[#ABCB78]/30 p-5 sm:p-6 mb-8 shadow-sm space-y-4">
+                <form method="GET" action="{{ route('cashier.menu') }}" class="w-full">
+                    @if ($selectedCategory)
+                        <input type="hidden" name="category" value="{{ $selectedCategory }}">
+                    @endif
 
-                    {{-- Category Filter --}}
-                    <div class="flex flex-wrap gap-2 items-center">
-                        <a href="{{ route('cashier.menu') }}"
-                           class="px-4 py-2.5 rounded-lg text-sm font-medium transition
-                                  {{ !$selectedCategory ? 'bg-[#93BC56] text-white shadow-sm' : 'bg-[#EEFED7] text-[#93BC56] hover:bg-[#ABCB78]/30' }}">
-                            Semua
-                        </a>
+                    <label for="pos-search-input" class="block text-xs font-bold uppercase tracking-wider text-[#486622] mb-2">
+                        Cari Produk di Kasir POS
+                    </label>
 
-                        @foreach ($categories as $category)
-                            <a href="{{ route('cashier.menu', ['category' => $category->id, 'search' => $search]) }}"
-                               class="px-4 py-2.5 rounded-lg text-sm font-medium transition
-                                      {{ $selectedCategory == $category->id ? 'bg-[#93BC56] text-white shadow-sm' : 'bg-[#EEFED7] text-[#93BC56] hover:bg-[#ABCB78]/30' }}">
-                                {{ $category->name }}
-                            </a>
-                        @endforeach
+                    <div class="flex flex-col sm:flex-row items-stretch gap-3">
+                        <div class="relative flex-1">
+                            <svg class="w-5 h-5 text-[#9ABC6B] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" fill="none"
+                                 stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                            </svg>
+                            <input type="text"
+                                   id="pos-search-input"
+                                   name="search"
+                                   value="{{ $search }}"
+                                   placeholder="Ketik nama roti, pastry, kue, atau minuman..."
+                                   class="w-full pl-12 pr-10 py-3.5 rounded-xl border border-[#ABCB78]/60 bg-[#F9FCF5] focus:bg-white
+                                          focus:border-[#93BC56] focus:ring-2 focus:ring-[#93BC56]/25 text-sm sm:text-base text-gray-800 placeholder:text-gray-400 transition">
+
+                            @if ($search)
+                                <a href="{{ route('cashier.menu', $selectedCategory ? ['category' => $selectedCategory] : []) }}"
+                                   title="Hapus pencarian"
+                                   class="absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-500 flex items-center justify-center text-xs font-bold transition">
+                                    ✕
+                                </a>
+                            @endif
+                        </div>
 
                         <button type="submit"
-                                class="px-4 py-2.5 rounded-lg bg-[#9ABC6B] text-white text-sm font-medium
-                                       hover:bg-[#8aac5b] transition">
-                            Cari
+                                class="px-7 py-3.5 rounded-xl bg-[#93BC56] hover:bg-[#7da64a] text-white text-sm font-bold
+                                       transition shadow-sm inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                            </svg>
+                            <span>Cari Produk</span>
                         </button>
                     </div>
                 </form>
+
+                {{-- Category Filter --}}
+                <div class="pt-3 border-t border-[#ABCB78]/20 flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-[#9ABC6B] mr-1">Kategori:</span>
+                    <a href="{{ route('cashier.menu', $search ? ['search' => $search] : []) }}"
+                       class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition
+                              {{ !$selectedCategory ? 'bg-[#93BC56] text-white shadow-xs' : 'bg-[#EEFED7] text-[#486622] hover:bg-[#ABCB78]/35' }}">
+                        Semua
+                    </a>
+
+                    @foreach ($categories as $category)
+                        <a href="{{ route('cashier.menu', array_filter(['category' => $category->id, 'search' => $search])) }}"
+                           class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition
+                                  {{ $selectedCategory == $category->id ? 'bg-[#93BC56] text-white shadow-xs' : 'bg-[#EEFED7] text-[#486622] hover:bg-[#ABCB78]/35' }}">
+                            {{ $category->name }}
+                        </a>
+                    @endforeach
+                </div>
             </div>
 
             {{-- PRODUCTS GRID --}}
@@ -96,16 +133,20 @@
                             {{-- Product Image Placeholder --}}
                             <div class="h-40 bg-gradient-to-br from-[#EEFED7] to-[#ABCB78]/20
                                         flex items-center justify-center relative overflow-hidden">
-                                @if ($product->image)
-                                    <img src="{{ asset('storage/' . $product->image) }}"
+                                @if ($product->image_url)
+                                    <img src="{{ $product->image_url }}"
                                          alt="{{ $product->name }}"
-                                         class="w-full h-full object-cover">
+                                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                         onerror="this.onerror=null; this.src='{{ asset('images/logoyn.png') }}'; this.className='w-16 h-16 object-contain opacity-70';">
                                 @else
-                                    <svg class="w-12 h-12 text-[#ABCB78] group-hover:scale-110 transition-transform" fill="none"
-                                         stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                                              d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                                    </svg>
+                                    <div class="flex flex-col items-center justify-center text-[#93BC56]">
+                                        <svg class="w-12 h-12 text-[#ABCB78] group-hover:scale-110 transition-transform" fill="none"
+                                             stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                                  d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                                        </svg>
+                                        <span class="text-[9px] font-bold text-[#9ABC6B] uppercase tracking-wider mt-1">Roemah Roti</span>
+                                    </div>
                                 @endif
 
                                 {{-- Category Badge --}}
