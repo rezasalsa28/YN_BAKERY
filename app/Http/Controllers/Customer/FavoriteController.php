@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Customer;
 use App\Http\Controllers\Controller;
 use App\Models\Favorite;
 use App\Models\Product;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class FavoriteController extends Controller
@@ -16,6 +17,7 @@ class FavoriteController extends Controller
     {
         $favorites = Favorite::with('product.category')
             ->where('user_id', Auth::id())
+            ->whereHas('product')
             ->latest()
             ->paginate(12);
 
@@ -25,7 +27,7 @@ class FavoriteController extends Controller
     /**
      * Toggle favorit (tambah / hapus).
      */
-    public function toggle(Product $product)
+    public function toggle(Request $request, Product $product)
     {
         $existing = Favorite::where('user_id', Auth::id())
             ->where('product_id', $product->id)
@@ -33,6 +35,14 @@ class FavoriteController extends Controller
 
         if ($existing) {
             $existing->delete();
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'favorited' => false,
+                    'message' => 'Dihapus dari menu favorit.',
+                ]);
+            }
+
             return back()->with('success', 'Dihapus dari menu favorit.');
         }
 
@@ -40,6 +50,13 @@ class FavoriteController extends Controller
             'user_id'    => Auth::id(),
             'product_id' => $product->id,
         ]);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'favorited' => true,
+                'message' => 'Ditambahkan ke menu favorit!',
+            ]);
+        }
 
         return back()->with('success', 'Ditambahkan ke menu favorit!');
     }
