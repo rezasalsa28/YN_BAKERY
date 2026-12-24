@@ -15,7 +15,9 @@ class ProductController extends Controller
     public function index(Request $request)
     {
         $categories = Category::all();
-        $query      = Product::where('is_active', true)->with('category');
+        $query      = Product::where('is_available', true)
+            ->where('is_active', true)
+            ->with('category');
 
         if ($request->filled('category')) {
             $query->whereHas('category', function ($q) use ($request) {
@@ -42,6 +44,7 @@ class ProductController extends Controller
         // Related products dari kategori yang sama
         $related = Product::where('category_id', $product->category_id)
             ->where('id', '!=', $product->id)
+            ->where('is_available', true)
             ->where('is_active', true)
             ->take(4)
             ->get();

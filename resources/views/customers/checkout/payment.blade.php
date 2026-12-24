@@ -57,7 +57,7 @@
                 <h3 class="text-lg font-bold text-green-800">Bukti Pembayaran Sudah Diunggah</h3>
                 <p class="text-xs text-green-600 mt-1">Pesanan Anda sedang diverifikasi oleh tim kami.</p>
                 <div class="mt-4">
-                    <img src="{{ asset('storage/' . $order->payment_proof) }}"
+                    <img src="{{ $order->payment_proof_url }}"
                          alt="Bukti Pembayaran"
                          class="max-w-xs mx-auto rounded-xl border border-green-200 shadow-sm">
                 </div>

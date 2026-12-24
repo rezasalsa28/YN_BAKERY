@@ -15,6 +15,34 @@
                 {{ session('success') }}
             </div>
         @endif
+        @if(session('error'))
+            <div class="mb-6 p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm">
+                {{ session('error') }}
+            </div>
+        @endif
+
+        {{-- Filter Status --}}
+        @php
+            $filterTabs = [
+                ''           => 'Semua',
+                'pending'    => 'Menunggu Pembayaran',
+                'paid'       => 'Sudah Dibayar',
+                'processing' => 'Sedang Diproses',
+                'ready'      => 'Siap Diambil',
+                'completed'  => 'Selesai',
+                'cancelled'  => 'Dibatalkan',
+            ];
+            $activeStatus = $status ?? request('status', '');
+        @endphp
+        <div class="flex flex-wrap gap-2 mb-6">
+            @foreach($filterTabs as $tabKey => $tabLabel)
+                <a href="{{ $tabKey === '' ? route('customer.orders.index') : route('customer.orders.index', ['status' => $tabKey]) }}"
+                   class="px-4 py-2 rounded-full text-xs font-semibold border transition
+                          {{ $activeStatus === $tabKey ? 'bg-[#93BC56] text-black border-[#93BC56]' : 'bg-white text-gray-600 border-[#ABCB78]/50 hover:bg-[#EEFED7]' }}">
+                    {{ $tabLabel }}
+                </a>
+            @endforeach
+        </div>
 
         @if($orders->count())
             <div class="space-y-4">

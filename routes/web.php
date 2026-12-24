@@ -55,6 +55,10 @@ require __DIR__ . '/auth.php';
 
 // Customer Routes
 Route::middleware(['auth'])->prefix('customer')->name('customer.')->group(function () {
+    Route::get('/dashboard', [\App\Http\Controllers\DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/products', [\App\Http\Controllers\Customer\ProductController::class, 'index'])->name('products.index');
+    Route::get('/products/{product:slug}', [\App\Http\Controllers\Customer\ProductController::class, 'show'])->name('products.show');
+
     // Keranjang
     Route::get('/cart', [\App\Http\Controllers\Customer\CartController::class, 'index'])->name('cart.index');
     Route::post('/cart', [\App\Http\Controllers\Customer\CartController::class, 'store'])->name('cart.store');

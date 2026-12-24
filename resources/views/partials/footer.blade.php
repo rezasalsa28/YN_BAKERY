@@ -112,19 +112,19 @@
                         <ul class="space-y-4 text-sm text-black">
 
                             <li>
-                                <a href="{{ route('profile.edit') }}" class="hover:text-[#93BC56] transition">
+                                <a href="{{ route('customer.profile.index') }}" class="hover:text-[#93BC56] transition">
                                     Profil Saya
                                 </a>
                             </li>
 
                             <li>
-                                <a href="#orders" class="hover:text-[#93BC56] transition">
+                                <a href="{{ route('customer.orders.index') }}" class="hover:text-[#93BC56] transition">
                                     Pesanan Saya
                                 </a>
                             </li>
 
                             <li>
-                                <a href="#cart" class="hover:text-[#93BC56] transition">
+                                <a href="{{ route('customer.cart.index') }}" class="hover:text-[#93BC56] transition">
                                     Keranjang
                                 </a>
                             </li>

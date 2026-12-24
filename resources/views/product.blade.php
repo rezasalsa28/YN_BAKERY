@@ -5,6 +5,7 @@
     <section x-data="{
         products: @js($products),
         activeCategory: 'All',
+        promoOnly: @js($promoOnly ?? false),
         search: '',
         categories: @js(array_merge(['All'], $categories)),
         selectedProduct: null,
@@ -16,16 +17,32 @@
                     this.activeCategory === 'All' ||
                     product.category === this.activeCategory;
 
+                const matchesPromo =
+                    !this.promoOnly || Boolean(product.is_promo);
+
                 const matchesSearch =
                     product.name.toLowerCase().includes(this.search.toLowerCase()) ||
                     product.description.toLowerCase().includes(this.search.toLowerCase());
 
-                return matchesCategory && matchesSearch;
+                return matchesCategory && matchesPromo && matchesSearch;
             });
         }
     }" class="bg-white px-6 md:px-12 lg:px-20 pt-8 md:pt-10 pb-16 md:pb-20">
 
         <div class="max-w-7xl mx-auto">
+
+            {{-- FLASH MESSAGES --}}
+            @if (session('success'))
+                <div class="mb-6 p-4 bg-green-50 border border-green-200 text-green-700 rounded-xl text-sm flex items-center justify-between">
+                    <span>{{ session('success') }}</span>
+                    <a href="{{ route('customer.cart.index') }}" class="font-bold underline ml-4">Lihat Keranjang</a>
+                </div>
+            @endif
+            @if (session('error'))
+                <div class="mb-6 p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm">
+                    {{ session('error') }}
+                </div>
+            @endif
 
             {{-- PENGANTAR KATALOG --}}
             <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-10">
@@ -65,8 +82,34 @@
             </div>
 
 
+            {{-- BANNER PROMO AKTIF --}}
+            <div x-show="promoOnly" x-cloak
+                 class="mb-8 rounded-2xl bg-[#EEFED7] border border-[#ABCB78] px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <span class="inline-block px-3 py-1 rounded-full bg-[#93BC56] text-black text-[11px] font-bold uppercase tracking-wider mb-1">
+                        Promo Spesial Hari Ini
+                    </span>
+                    <p class="text-sm text-[#26351D] font-medium">
+                        Menampilkan produk pilihan yang sedang termasuk dalam penawaran promo spesial.
+                    </p>
+                </div>
+                <button @click="promoOnly = false"
+                        type="button"
+                        class="px-4 py-2 rounded-full bg-white border border-[#ABCB78] text-xs font-bold text-black hover:bg-[#ABCB78]/30 transition self-start sm:self-auto">
+                    Tampilkan Semua Produk
+                </button>
+            </div>
+
             {{-- FILTER KATEGORI --}}
             <div class="flex flex-wrap gap-3 mb-10">
+
+                <button @click="promoOnly = !promoOnly"
+                    :class="promoOnly ?
+                        'bg-[#26351D] text-[#EEFED7] border-[#26351D]' :
+                        'bg-[#EEFED7] text-[#26351D] border-[#ABCB78] hover:bg-[#ABCB78]/40'"
+                    class="px-6 py-2.5 rounded-full border text-sm font-bold transition duration-200">
+                    Promo Spesial
+                </button>
 
                 <template x-for="category in categories" :key="category">
 
@@ -113,34 +156,28 @@
                         <div @click="selectedProduct = product; modalQty = 1"
                              class="relative aspect-[4/5] overflow-hidden rounded-xl bg-[#EEFED7] cursor-pointer">
 
-                        <div class="relative aspect-[4/5] overflow-hidden rounded-xl bg-[#EEFED7] flex items-center justify-center">
-
-
                             <img :src="product.image || '{{ asset('images/logoyn.png') }}'" :alt="product.name"
                                 class="w-full h-full object-cover transition duration-500 group-hover:scale-105"
-                                :class="!product.image ? '!w-24 !h-24 !object-contain opacity-60' : ''"
+                                :class="!product.image ? '!w-24 !h-24 !object-contain opacity-60 m-auto' : ''"
                                 onerror="this.onerror=null; this.src='{{ asset('images/logoyn.png') }}'; this.className='w-24 h-24 object-contain opacity-60 m-auto';">
-
-                            {{-- LABEL PRODUK --}}
-                            <template x-if="product.label">
-                                <span
-                                    class="absolute top-4 left-4 bg-[#EEFED7] text-black
-                       px-3 py-2 text-[10px] font-extrabold tracking-wider rounded-full"
-                                    x-text="product.label">
-                                </span>
-                            </template>
-
-                            {{-- KATEGORI --}}
-                            <span
-                                class="absolute bottom-4 right-4 bg-white/95 text-black
-                                px-3 py-1.5 text-[10px] font-semibold tracking-wide rounded-full"
-                                x-text="product.category">
-                            </span>
 
                         </div>
 
                         {{-- INFORMASI PRODUK --}}
                         <div class="pt-5 flex flex-col flex-1">
+
+                            <div class="flex flex-wrap items-center gap-2 mb-2">
+                                <span
+                                    class="inline-block bg-[#EEFED7] text-[#526B32] px-2.5 py-1 text-[10px] font-bold tracking-wide rounded-full uppercase"
+                                    x-text="product.category">
+                                </span>
+                                <template x-if="product.label">
+                                    <span
+                                        class="inline-block bg-[#93BC56] text-black px-2.5 py-1 text-[10px] font-extrabold tracking-wider rounded-full uppercase"
+                                        x-text="product.label">
+                                    </span>
+                                </template>
+                            </div>
 
                             <h3 @click="selectedProduct = product; modalQty = 1"
                                 class="text-lg font-bold text-black group-hover:text-[#526B32] transition cursor-pointer"
@@ -166,15 +203,22 @@
 
                                     @auth
                                         @if(auth()->user()->role === 'customer')
-                                            <form action="{{ route('customer.cart.store') }}" method="POST">
-                                                @csrf
-                                                <input type="hidden" name="product_id" :value="product.id">
-                                                <input type="hidden" name="qty" value="1">
-                                                <button type="submit"
-                                                    class="px-3 py-1.5 rounded-full bg-[#93BC56] text-black text-xs font-bold hover:bg-[#ABCB78] transition flex items-center gap-1 shadow-sm">
-                                                    + Keranjang
-                                                </button>
-                                            </form>
+                                            <template x-if="product.stock > 0">
+                                                <form action="{{ route('customer.cart.store') }}" method="POST">
+                                                    @csrf
+                                                    <input type="hidden" name="product_id" :value="product.id">
+                                                    <input type="hidden" name="qty" value="1">
+                                                    <button type="submit"
+                                                        class="px-3 py-1.5 rounded-full bg-[#93BC56] text-black text-xs font-bold hover:bg-[#ABCB78] transition flex items-center gap-1 shadow-sm">
+                                                        + Keranjang
+                                                    </button>
+                                                </form>
+                                            </template>
+                                            <template x-if="product.stock <= 0">
+                                                <span class="px-3 py-1.5 rounded-full bg-gray-100 text-gray-500 text-xs font-bold">
+                                                    Habis
+                                                </span>
+                                            </template>
                                         @endif
                                     @endauth
                                 </div>
@@ -203,7 +247,7 @@
                     Maaf, produk yang kamu cari belum ditemukan.
                 </p>
 
-                <button @click="search = ''; activeCategory = 'All'"
+                <button @click="search = ''; activeCategory = 'All'; promoOnly = false"
                     class="mt-6 px-6 py-3 rounded-full bg-[#93BC56] text-black text-sm font-bold hover:bg-[#ABCB78] transition">
                     Lihat Semua Produk
                 </button>
@@ -252,8 +296,9 @@
                     <div class="grid grid-cols-1 md:grid-cols-2">
                         {{-- Product Image in Modal --}}
                         <div class="relative aspect-square md:aspect-auto bg-[#EEFED7] overflow-hidden flex items-center justify-center min-h-[260px]">
-                            <img :src="selectedProduct?.image" :alt="selectedProduct?.name"
-                                 class="w-full h-full object-cover">
+                            <img :src="selectedProduct?.image || '{{ asset('images/logoyn.png') }}'" :alt="selectedProduct?.name"
+                                 class="w-full h-full object-cover"
+                                 :class="!selectedProduct?.image ? '!w-24 !h-24 !object-contain opacity-60' : ''">
                             <span class="absolute top-4 left-4 bg-white/90 text-black px-3 py-1 text-xs font-bold rounded-full shadow-sm"
                                   x-text="selectedProduct?.category">
                             </span>

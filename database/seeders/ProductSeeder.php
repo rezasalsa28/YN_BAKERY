@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class ProductSeeder extends Seeder
 {
@@ -244,11 +245,13 @@ class ProductSeeder extends Seeder
                 ['name' => $product['name']],
                 [
                     'category_id' => $categoryId,
+                    'slug' => Str::slug($product['name']),
                     'description' => $product['description'],
                     'price' => $product['price'],
                     'stock' => $product['stock'],
                     'image' => $product['image'],
                     'is_available' => true,
+                    'is_active' => true,
                     'updated_at' => now(),
                 ]
             );

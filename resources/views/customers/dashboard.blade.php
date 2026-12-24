@@ -13,7 +13,7 @@
                         Bundling Lebih Hemat! Dapatkan diskon spesial untuk aneka paket roti hari ini.
                     </p>
                 </div>
-                <a href="{{ route('product') }}"
+                <a href="{{ route('product', ['promo' => 1]) }}"
                    class="px-5 py-1.5 rounded-full bg-[#EEFED7] text-[#26351D] text-xs font-bold hover:bg-[#ABCB78] transition whitespace-nowrap">
                     Lihat Promo &rarr;
                 </a>
@@ -46,15 +46,12 @@
                         <div class="mt-8 flex flex-wrap gap-3">
 
                             <a href="{{ route('product') }}"
-                            <a href="{{ url('/#shop') }}"
                                 class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#667C68] text-[#fdfefb] font-semibold hover:opacity-90 transition">
                                 <i data-lucide="shopping-bag" class="w-4 h-4"></i>
                                 Explore Our Menu
                             </a>
 
                             <a href="{{ route('customer.profile.index') }}"
-
-                            <a href="{{ route('profile.edit') }}"
                                 class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full border border-[#667C68] text-[#667C68] font-semibold hover:bg-[#667C68] hover:text-[#fdfefb] transition">
                                 <i data-lucide="user-round" class="w-4 h-4"></i>
                                 My Profile
@@ -113,7 +110,6 @@
 
                     {{-- Browse Menu --}}
                     <a href="{{ route('product') }}"
-                    <a href="{{ url('/#shop') }}"
                         class="group p-6 rounded-2xl border border-[#D8B982] hover:border-[#667C68] hover:shadow-md transition">
 
                         <div class="w-12 h-12 rounded-xl bg-[#667C68] text-[#fdfefb] flex items-center justify-center">
@@ -137,7 +133,6 @@
 
                     {{-- My Orders --}}
                     <a href="{{ route('customer.orders.index') }}"
-                    <a href="#"
                         class="group p-6 rounded-2xl border border-[#D8B982] hover:border-[#C47B62] hover:shadow-md transition">
 
                         <div class="w-12 h-12 rounded-xl bg-[#C47B62] text-[#fdfefb] flex items-center justify-center">
@@ -161,7 +156,6 @@
 
                     {{-- My Account --}}
                     <a href="{{ route('customer.profile.index') }}"
-                    <a href="{{ route('profile.edit') }}"
                         class="group p-6 rounded-2xl border border-[#D8B982] hover:border-[#667C68] hover:shadow-md transition">
 
                         <div class="w-12 h-12 rounded-xl bg-[#D8B982] text-[#49372C] flex items-center justify-center">
@@ -187,6 +181,215 @@
         </section>
 
 
+        {{-- MY ORDERS CAROUSEL --}}
+        @php
+            $customerOrders = ($recentOrders ?? collect())->map(function ($order) {
+                return [
+                    'id'            => $order->id,
+                    'order_number'  => $order->order_number,
+                    'status'        => $order->status,
+                    'total'         => (float) $order->total,
+                    'created_at'    => $order->created_at->translatedFormat('d M Y, H:i'),
+                    'items_count'   => $order->items->count(),
+                    'items_preview' => $order->items->take(2)->pluck('product_name')->values()->all(),
+                    'needs_payment' => $order->status === 'pending' && empty($order->payment_proof),
+                    'detail_url'    => route('customer.orders.show', $order->id),
+                    'payment_url'   => route('customer.checkout.payment', $order->id),
+                ];
+            })->values();
+        @endphp
+
+        <section id="my-orders-carousel" class="py-12">
+            <div class="max-w-7xl mx-auto px-6 lg:px-8"
+                 x-data="{
+                    orders: @js($customerOrders),
+                    currentIndex: 0,
+                    perPage: 3,
+                    isReady: false,
+                    statusColors: {
+                        pending: 'bg-yellow-100 text-yellow-800 border-yellow-300',
+                        paid: 'bg-blue-100 text-blue-800 border-blue-300',
+                        processing: 'bg-purple-100 text-purple-800 border-purple-300',
+                        ready: 'bg-teal-100 text-teal-800 border-teal-300',
+                        completed: 'bg-green-100 text-green-800 border-green-300',
+                        cancelled: 'bg-red-100 text-red-800 border-red-300',
+                    },
+                    statusLabels: {
+                        pending: 'Menunggu Pembayaran',
+                        paid: 'Sudah Dibayar',
+                        processing: 'Sedang Diproses',
+                        ready: 'Siap Diambil',
+                        completed: 'Selesai',
+                        cancelled: 'Dibatalkan',
+                    },
+                    updatePerPage() {
+                        if (window.innerWidth < 640) {
+                            this.perPage = 1;
+                        } else if (window.innerWidth < 1024) {
+                            this.perPage = 2;
+                        } else {
+                            this.perPage = 3;
+                        }
+                        if (this.currentIndex > this.maxIndex) {
+                            this.currentIndex = Math.max(0, this.maxIndex);
+                        }
+                    },
+                    get maxIndex() {
+                        return Math.max(0, this.orders.length - this.perPage);
+                    },
+                    get visibleOrders() {
+                        return this.orders.slice(this.currentIndex, this.currentIndex + this.perPage);
+                    },
+                    get totalPages() {
+                        return Math.max(1, Math.ceil(this.orders.length / this.perPage));
+                    },
+                    get currentPage() {
+                        return Math.floor(this.currentIndex / this.perPage);
+                    },
+                    prev() {
+                        this.currentIndex = this.currentIndex > 0 ? this.currentIndex - 1 : this.maxIndex;
+                    },
+                    next() {
+                        this.currentIndex = this.currentIndex < this.maxIndex ? this.currentIndex + 1 : 0;
+                    },
+                    goToPage(page) {
+                        this.currentIndex = Math.min(page * this.perPage, this.maxIndex);
+                    }
+                 }"
+                 x-init="updatePerPage(); isReady = true; window.addEventListener('resize', () => updatePerPage())">
+
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                    <div>
+                        <p class="text-sm uppercase tracking-widest font-semibold text-[#667C68]">
+                            My Orders
+                        </p>
+                        <h2 class="mt-2 text-3xl font-serif font-bold text-[#49372C]">
+                            Recent Orders
+                        </h2>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <template x-if="orders.length > perPage">
+                            <div class="flex items-center gap-2">
+                                <button type="button" @click="prev()" aria-label="Previous orders"
+                                        class="w-10 h-10 rounded-full border border-[#D8B982] bg-white text-[#49372C]
+                                               hover:border-[#667C68] hover:bg-[#667C68] hover:text-white transition flex items-center justify-center">
+                                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                                </button>
+                                <button type="button" @click="next()" aria-label="Next orders"
+                                        class="w-10 h-10 rounded-full border border-[#D8B982] bg-white text-[#49372C]
+                                               hover:border-[#667C68] hover:bg-[#667C68] hover:text-white transition flex items-center justify-center">
+                                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </template>
+
+                        <a href="{{ route('customer.orders.index') }}"
+                           class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#667C68] hover:underline">
+                            Lihat Semua
+                            <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                        </a>
+                    </div>
+                </div>
+
+                {{-- Loading Skeleton --}}
+                <div x-show="!isReady" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="p-6 rounded-2xl border border-[#D8B982]/60 bg-white animate-pulse h-48"></div>
+                    <div class="p-6 rounded-2xl border border-[#D8B982]/60 bg-white animate-pulse h-48 hidden sm:block"></div>
+                    <div class="p-6 rounded-2xl border border-[#D8B982]/60 bg-white animate-pulse h-48 hidden lg:block"></div>
+                </div>
+
+                {{-- Empty State --}}
+                <div x-show="isReady && orders.length === 0" x-cloak
+                     class="rounded-2xl border border-[#D8B982] bg-white p-10 text-center">
+                    <div class="w-12 h-12 rounded-xl bg-[#D8B982]/30 text-[#49372C] flex items-center justify-center mx-auto mb-4">
+                        <i data-lucide="package" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-lg font-serif font-bold text-[#49372C]">Belum Ada Pesanan</h3>
+                    <p class="text-sm text-[#49372C]/80 mt-1 max-w-md mx-auto">
+                        Anda belum memiliki riwayat pesanan. Mulai pilih roti dan kue favorit Anda sekarang.
+                    </p>
+                    <a href="{{ route('product') }}"
+                       class="mt-5 inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#667C68] text-[#fdfefb] text-xs font-semibold hover:opacity-90 transition">
+                        Explore Our Menu
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </a>
+                </div>
+
+                {{-- Orders Carousel Track --}}
+                <div x-show="isReady && orders.length > 0" x-cloak>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <template x-for="order in visibleOrders" :key="order.id">
+                            <div class="p-6 rounded-2xl border border-[#D8B982] bg-white hover:border-[#667C68] hover:shadow-md transition flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-start justify-between gap-2 mb-3">
+                                        <div>
+                                            <p class="text-xs font-bold uppercase tracking-wider text-[#667C68]" x-text="order.order_number"></p>
+                                            <p class="text-xs text-[#49372C]/70 mt-0.5" x-text="order.created_at"></p>
+                                        </div>
+                                        <span class="text-[11px] font-bold px-2.5 py-1 rounded-full border whitespace-nowrap"
+                                              :class="statusColors[order.status] || 'bg-gray-100 text-gray-700 border-gray-300'"
+                                              x-text="statusLabels[order.status] || order.status">
+                                        </span>
+                                    </div>
+
+                                    <div class="flex flex-wrap gap-1.5 my-3">
+                                        <template x-for="(itemName, idx) in order.items_preview" :key="idx">
+                                            <span class="text-xs bg-[#fdfefb] border border-[#D8B982]/60 text-[#49372C] px-2.5 py-1 rounded-md font-medium"
+                                                  x-text="itemName">
+                                            </span>
+                                        </template>
+                                        <template x-if="order.items_count > 2">
+                                            <span class="text-xs text-[#49372C]/60 self-center"
+                                                  x-text="'+' + (order.items_count - 2) + ' lainnya'">
+                                            </span>
+                                        </template>
+                                    </div>
+                                </div>
+
+                                <div class="pt-4 mt-2 border-t border-[#D8B982]/40 flex items-center justify-between gap-2">
+                                    <div>
+                                        <p class="text-[11px] text-[#49372C]/70" x-text="order.items_count + ' item'"></p>
+                                        <p class="text-base font-serif font-bold text-[#49372C]">
+                                            Rp <span x-text="Number(order.total).toLocaleString('id-ID')"></span>
+                                        </p>
+                                    </div>
+
+                                    <div class="flex items-center gap-2">
+                                        <a :href="order.detail_url"
+                                           class="px-3.5 py-1.5 rounded-full border border-[#667C68] text-[#667C68] text-xs font-semibold hover:bg-[#667C68] hover:text-white transition">
+                                            Detail
+                                        </a>
+                                        <template x-if="order.needs_payment">
+                                            <a :href="order.payment_url"
+                                               class="px-3.5 py-1.5 rounded-full bg-[#C47B62] text-white text-xs font-semibold hover:opacity-90 transition">
+                                                Bayar
+                                            </a>
+                                        </template>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+
+                    {{-- Dots Pagination --}}
+                    <template x-if="totalPages > 1">
+                        <div class="flex justify-center items-center gap-2 mt-6">
+                            <template x-for="page in totalPages" :key="page">
+                                <button type="button"
+                                        @click="goToPage(page - 1)"
+                                        :aria-label="'Slide ' + page"
+                                        :class="currentPage === (page - 1) ? 'w-7 bg-[#667C68]' : 'w-2 bg-[#D8B982]'"
+                                        class="h-2 rounded-full transition-all duration-300">
+                                </button>
+                            </template>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </section>
+
+
         {{-- FEATURED COLLECTION --}}
         <section class="py-14">
             <div class="max-w-7xl mx-auto px-6 lg:px-8">
@@ -207,7 +410,6 @@
                     </div>
 
                     <a href="{{ route('product') }}"
-                    <a href="{{ url('/#shop') }}"
                         class="inline-flex items-center gap-2 text-sm font-semibold text-[#667C68] hover:underline">
                         See all products
                         <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
@@ -316,7 +518,7 @@
                             something wonderful from our bakery.
                         </p>
 
-                        <a href="{{ url('/#shop') }}"
+                        <a href="{{ route('product', ['promo' => 1]) }}"
                             class="mt-7 inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#D8B982] text-[#49372C] font-bold hover:opacity-90 transition">
                             Find your treat
                             <i data-lucide="arrow-right" class="w-4 h-4"></i>
@@ -420,7 +622,6 @@
                 </p>
 
                 <a href="{{ route('product') }}"
-                <a href="{{ url('/#shop') }}"
                     class="mt-7 inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-[#667C68] text-[#fdfefb] font-semibold hover:opacity-90 transition">
                     Shop Now
                     <i data-lucide="arrow-right" class="w-4 h-4"></i>
