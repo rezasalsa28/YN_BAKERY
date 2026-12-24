@@ -122,7 +122,7 @@
         @if($order->payment_proof)
             <div class="bg-white rounded-2xl border border-[#ABCB78]/40 p-5 mb-6 shadow-sm">
                 <h3 class="font-bold text-black text-xs uppercase tracking-wider mb-3">Bukti Pembayaran</h3>
-                <img src="{{ asset('storage/' . $order->payment_proof) }}"
+                <img src="{{ $order->payment_proof_url }}"
                      alt="Bukti Pembayaran"
                      class="max-w-sm rounded-xl border border-gray-200 shadow-sm">
             </div>

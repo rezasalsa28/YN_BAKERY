@@ -17,7 +17,9 @@ class CartController extends Controller
     {
         $cartItems = Cart::with('product')
             ->where('user_id', Auth::id())
-            ->get();
+            ->get()
+            ->filter(fn ($item) => $item->product !== null)
+            ->values();
 
         $total = $cartItems->sum(fn ($item) => $item->product->price * $item->qty);
 
@@ -35,7 +37,11 @@ class CartController extends Controller
         ]);
 
         $product = Product::findOrFail($request->product_id);
-        $qty     = $request->qty ?? 1;
+        $qty     = (int) ($request->qty ?? 1);
+
+        if (!$product->is_available || !$product->is_active) {
+            return back()->with('error', 'Produk sedang tidak tersedia.');
+        }
 
         // Cek stok
         if ($product->stock < $qty) {

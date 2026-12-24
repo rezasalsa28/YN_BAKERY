@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 class Order extends Model
 {
@@ -55,5 +56,27 @@ class Order extends Model
         }
 
         return $prefix . str_pad($sequence, 4, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * Resolve payment proof URL even when public/storage symlink is absent.
+     */
+    public function getPaymentProofUrlAttribute(): ?string
+    {
+        if (empty($this->payment_proof)) {
+            return null;
+        }
+
+        $path = ltrim(str_replace('\\', '/', $this->payment_proof), '/');
+
+        if (file_exists(public_path('storage/' . $path))) {
+            return asset('storage/' . $path);
+        }
+
+        if (Storage::disk('public')->exists($path)) {
+            return route('media.serve', ['path' => $path]);
+        }
+
+        return asset('storage/' . $path);
     }
 }
