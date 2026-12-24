@@ -10,21 +10,43 @@
         categories: @js(array_merge(['All'], $categories)),
         selectedProduct: null,
         modalQty: 1,
+        favoriteNotice: '',
+
+        async toggleFavorite(product) {
+            try {
+                const res = await fetch(`/customer/favorites/${product.id}`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').getAttribute('content'),
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                });
+                if (!res.ok) return;
+                const data = await res.json();
+                product.is_favorited = Boolean(data.favorited);
+                this.favoriteNotice = data.message || '';
+                setTimeout(() => { this.favoriteNotice = ''; }, 2500);
+            } catch (e) {
+                console.error(e);
+            }
+        },
 
         get filteredProducts() {
+            if (this.promoOnly) {
+                return [];
+            }
+
             return this.products.filter(product => {
                 const matchesCategory =
                     this.activeCategory === 'All' ||
                     product.category === this.activeCategory;
 
-                const matchesPromo =
-                    !this.promoOnly || Boolean(product.is_promo);
-
                 const matchesSearch =
                     product.name.toLowerCase().includes(this.search.toLowerCase()) ||
                     product.description.toLowerCase().includes(this.search.toLowerCase());
 
-                return matchesCategory && matchesPromo && matchesSearch;
+                return matchesCategory && matchesSearch;
             });
         }
     }" class="bg-white px-6 md:px-12 lg:px-20 pt-8 md:pt-10 pb-16 md:pb-20">
@@ -43,6 +65,13 @@
                     {{ session('error') }}
                 </div>
             @endif
+
+            {{-- FAVORITE TOAST --}}
+            <div x-show="favoriteNotice" x-cloak
+                 class="mb-6 p-4 bg-[#EEFED7] border border-[#ABCB78] text-[#26351D] rounded-xl text-sm flex items-center justify-between">
+                <span x-text="favoriteNotice"></span>
+                <a href="{{ route('customer.favorites.index') }}" class="font-bold underline ml-4 whitespace-nowrap">Lihat Menu Favorit</a>
+            </div>
 
             {{-- PENGANTAR KATALOG --}}
             <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-10">
@@ -113,8 +142,8 @@
 
                 <template x-for="category in categories" :key="category">
 
-                    <button @click="activeCategory = category"
-                        :class="activeCategory === category ?
+                    <button @click="activeCategory = category; promoOnly = false"
+                        :class="!promoOnly && activeCategory === category ?
                             'bg-[#93BC56] text-black border-[#93BC56]' :
                             'bg-white text-gray-700 border-gray-200 hover:border-[#93BC56] hover:text-black'"
                         class="px-6 py-2.5 rounded-full border text-sm font-semibold transition duration-200"
@@ -161,6 +190,23 @@
                                 :class="!product.image ? '!w-24 !h-24 !object-contain opacity-60 m-auto' : ''"
                                 onerror="this.onerror=null; this.src='{{ asset('images/logoyn.png') }}'; this.className='w-24 h-24 object-contain opacity-60 m-auto';">
 
+                            @auth
+                                @if(auth()->user()->role === 'customer')
+                                    <button type="button"
+                                            @click.stop="toggleFavorite(product)"
+                                            :title="product.is_favorited ? 'Hapus dari Favorit' : 'Tambah ke Favorit'"
+                                            :aria-label="product.is_favorited ? 'Hapus dari Favorit' : 'Tambah ke Favorit'"
+                                            class="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-white/95 shadow-sm flex items-center justify-center transition hover:scale-105"
+                                            :class="product.is_favorited ? 'text-red-500' : 'text-gray-400 hover:text-red-500'">
+                                        <svg class="w-4 h-4" viewBox="0 0 24 24"
+                                             :fill="product.is_favorited ? 'currentColor' : 'none'"
+                                             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                                        </svg>
+                                    </button>
+                                @endif
+                            @endauth
+
                         </div>
 
                         {{-- INFORMASI PRODUK --}}
@@ -187,41 +233,33 @@
                             <p class="text-sm text-gray-600 leading-relaxed mt-2" x-text="product.description">
                             </p>
 
-                            {{-- HARGA & LABEL --}}
-                            <div class="flex justify-between items-center mt-auto pt-4 border-t border-gray-200">
+                            {{-- HARGA & TOMBOL KERANJANG --}}
+                            <div class="flex items-center justify-between gap-3 mt-auto pt-4 border-t border-gray-200">
 
-                                <p class="text-base font-extrabold text-black">
+                                <p class="text-base font-extrabold text-black whitespace-nowrap">
                                     Rp <span x-text="Number(product.price).toLocaleString('id-ID')"></span>
                                 </p>
 
-                                <div class="flex items-center gap-3">
-                                    <span class="text-xs font-bold text-[#526B32] tracking-wide"
-                                        x-text="['Coffee', 'Non Coffee'].includes(product.category)
-                                            ? 'SEGAR UNTUKMU'
-                                            : 'DIBUAT DENGAN CINTA'">
-                                    </span>
-
-                                    @auth
-                                        @if(auth()->user()->role === 'customer')
-                                            <template x-if="product.stock > 0">
-                                                <form action="{{ route('customer.cart.store') }}" method="POST">
-                                                    @csrf
-                                                    <input type="hidden" name="product_id" :value="product.id">
-                                                    <input type="hidden" name="qty" value="1">
-                                                    <button type="submit"
-                                                        class="px-3 py-1.5 rounded-full bg-[#93BC56] text-black text-xs font-bold hover:bg-[#ABCB78] transition flex items-center gap-1 shadow-sm">
-                                                        + Keranjang
-                                                    </button>
-                                                </form>
-                                            </template>
-                                            <template x-if="product.stock <= 0">
-                                                <span class="px-3 py-1.5 rounded-full bg-gray-100 text-gray-500 text-xs font-bold">
-                                                    Habis
-                                                </span>
-                                            </template>
-                                        @endif
-                                    @endauth
-                                </div>
+                                @auth
+                                    @if(auth()->user()->role === 'customer')
+                                        <template x-if="product.stock > 0">
+                                            <form action="{{ route('customer.cart.store') }}" method="POST" class="shrink-0">
+                                                @csrf
+                                                <input type="hidden" name="product_id" :value="product.id">
+                                                <input type="hidden" name="qty" value="1">
+                                                <button type="submit"
+                                                    class="px-4 py-2 rounded-full bg-[#93BC56] text-black text-xs font-bold hover:bg-[#ABCB78] transition inline-flex items-center justify-center gap-1 whitespace-nowrap shadow-sm">
+                                                    + Keranjang
+                                                </button>
+                                            </form>
+                                        </template>
+                                        <template x-if="product.stock <= 0">
+                                            <span class="px-4 py-2 rounded-full bg-gray-100 text-gray-500 text-xs font-bold whitespace-nowrap shrink-0">
+                                                Habis
+                                            </span>
+                                        </template>
+                                    @endif
+                                @endauth
 
                             </div>
 

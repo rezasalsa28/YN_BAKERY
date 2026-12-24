@@ -36,8 +36,13 @@ class ProductController extends Controller
             ->values()
             ->all();
 
+        // Ambil daftar ID produk favorit milik customer yang login
+        $favoriteIds = auth()->check()
+            ? auth()->user()->favorites()->pluck('product_id')->all()
+            : [];
+
         // Sesuaikan data database dengan struktur yang digunakan tampilan
-        $products = $productData->map(function ($product) use ($promoProductNames) {
+        $products = $productData->map(function ($product) use ($promoProductNames, $favoriteIds) {
             $isPromo = in_array($product->name, $promoProductNames, true);
 
             return [
@@ -49,6 +54,7 @@ class ProductController extends Controller
                 'price' => (float) $product->price,
                 'stock' => $product->stock,
                 'is_promo' => $isPromo,
+                'is_favorited' => in_array($product->id, $favoriteIds, true),
                 'label' => $isPromo ? 'PROMO SPESIAL' : null,
                 'image' => $product->image_url,
             ];

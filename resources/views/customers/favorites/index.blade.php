@@ -17,65 +17,86 @@
         @endif
 
         @if($favorites->count())
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-10">
                 @foreach($favorites as $fav)
                     @if($fav->product)
-                    <div class="group bg-white rounded-2xl border border-[#ABCB78]/40 overflow-hidden
-                                hover:shadow-md transition relative shadow-sm">
+                    <article
+                        class="group bg-white border border-[#ABCB78]/60 rounded-2xl p-4
+                               hover:border-[#93BC56] hover:shadow-lg hover:shadow-[#93BC56]/10
+                               transition-all duration-300 flex flex-col h-full">
 
-                        {{-- Remove favorite --}}
-                        <form action="{{ route('customer.favorites.toggle', $fav->product->id) }}"
-                              method="POST" class="absolute top-3 right-3 z-10">
-                            @csrf
-                            <button type="submit"
-                                    class="p-2 rounded-full bg-white/90 text-red-500
-                                           hover:bg-white transition shadow-sm"
-                                    title="Hapus dari favorit">
-                                <i data-lucide="heart" class="w-4 h-4 fill-current"></i>
-                            </button>
-                        </form>
-
-                        <div class="h-44 bg-[#EEFED7] flex items-center justify-center overflow-hidden">
+                        {{-- Gambar Produk --}}
+                        <div class="relative aspect-[4/5] overflow-hidden rounded-xl bg-[#EEFED7]">
                             @if($fav->product->image_url)
                                 <img src="{{ $fav->product->image_url }}"
                                      alt="{{ $fav->product->name }}"
-                                     class="h-full w-full object-cover group-hover:scale-105 transition duration-300"
-                                     onerror="this.onerror=null; this.src='{{ asset('images/logoyn.png') }}'; this.className='w-16 h-16 object-contain opacity-70';">
+                                     class="w-full h-full object-cover transition duration-500 group-hover:scale-105"
+                                     onerror="this.onerror=null; this.src='{{ asset('images/logoyn.png') }}'; this.className='w-24 h-24 object-contain opacity-60 m-auto';">
                             @else
-                                <span class="text-4xl">🥐</span>
+                                <div class="w-full h-full flex items-center justify-center">
+                                    <img src="{{ asset('images/logoyn.png') }}" alt="{{ $fav->product->name }}" class="w-24 h-24 object-contain opacity-60">
+                                </div>
                             @endif
+
+                            {{-- Toggle Favorit (Hapus dari favorit) --}}
+                            <form action="{{ route('customer.favorites.toggle', $fav->product->id) }}"
+                                  method="POST" class="absolute top-3 right-3 z-10">
+                                @csrf
+                                <button type="submit"
+                                        class="w-9 h-9 rounded-full bg-white/95 text-red-500 shadow-sm flex items-center justify-center transition hover:scale-105"
+                                        title="Hapus dari Favorit"
+                                        aria-label="Hapus dari Favorit">
+                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                                    </svg>
+                                </button>
+                            </form>
                         </div>
 
-                        <div class="p-4">
-                            <span class="text-[11px] text-[#526B32] font-semibold uppercase tracking-wider">
-                                {{ $fav->product->category->name ?? '' }}
-                            </span>
+                        {{-- Informasi Produk --}}
+                        <div class="pt-5 flex flex-col flex-1">
+                            @if($fav->product->category)
+                                <div class="flex flex-wrap items-center gap-2 mb-2">
+                                    <span class="inline-block bg-[#EEFED7] text-[#526B32] px-2.5 py-1 text-[10px] font-bold tracking-wide rounded-full uppercase">
+                                        {{ $fav->product->category->name }}
+                                    </span>
+                                </div>
+                            @endif
 
-                            <h3 class="font-bold text-black text-sm mt-1 truncate">
+                            <h3 class="text-lg font-bold text-black group-hover:text-[#526B32] transition">
                                 {{ $fav->product->name }}
                             </h3>
 
-                            <p class="text-black font-extrabold text-sm mt-1">
-                                Rp {{ number_format($fav->product->price, 0, ',', '.') }}
-                            </p>
-
-                            @if($fav->product->stock > 0)
-                                <form action="{{ route('customer.cart.store') }}" method="POST" class="mt-3">
-                                    @csrf
-                                    <input type="hidden" name="product_id" value="{{ $fav->product->id }}">
-                                    <input type="hidden" name="qty" value="1">
-                                    <button type="submit"
-                                            class="w-full py-2 rounded-full bg-[#93BC56] text-black text-xs font-bold
-                                                   hover:bg-[#ABCB78] transition flex items-center justify-center gap-1.5 shadow-sm">
-                                        <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
-                                        + Keranjang
-                                    </button>
-                                </form>
-                            @else
-                                <p class="text-xs text-red-500 mt-3 text-center font-medium">Stok habis</p>
+                            @if($fav->product->description)
+                                <p class="text-sm text-gray-600 leading-relaxed mt-2 line-clamp-3">
+                                    {{ $fav->product->description }}
+                                </p>
                             @endif
+
+                            {{-- Harga & Tombol Keranjang --}}
+                            <div class="flex items-center justify-between gap-3 mt-auto pt-4 border-t border-gray-200">
+                                <p class="text-base font-extrabold text-black whitespace-nowrap">
+                                    Rp {{ number_format($fav->product->price, 0, ',', '.') }}
+                                </p>
+
+                                @if($fav->product->stock > 0)
+                                    <form action="{{ route('customer.cart.store') }}" method="POST" class="shrink-0">
+                                        @csrf
+                                        <input type="hidden" name="product_id" value="{{ $fav->product->id }}">
+                                        <input type="hidden" name="qty" value="1">
+                                        <button type="submit"
+                                                class="px-4 py-2 rounded-full bg-[#93BC56] text-black text-xs font-bold hover:bg-[#ABCB78] transition inline-flex items-center justify-center gap-1 whitespace-nowrap shadow-sm">
+                                            + Keranjang
+                                        </button>
+                                    </form>
+                                @else
+                                    <span class="px-4 py-2 rounded-full bg-gray-100 text-gray-500 text-xs font-bold whitespace-nowrap shrink-0">
+                                        Habis
+                                    </span>
+                                @endif
+                            </div>
                         </div>
-                    </div>
+                    </article>
                     @endif
                 @endforeach
             </div>
